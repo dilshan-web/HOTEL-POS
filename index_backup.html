@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="si" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel & Buffet Management System - Full Cost & Profit Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      body.print-receipt #printable-receipt,
+      body.print-receipt #printable-receipt * { visibility: visible !important; }
+      body.print-receipt #printable-receipt {
+        display: block !important; position: absolute; left: 0; top: 0;
+        width: 80mm; color: #000; background: #fff; padding: 10px;
+        font-family: monospace, sans-serif;
+      }
+      body.print-report #printable-a4-report,
+      body.print-report #printable-a4-report * { visibility: visible !important; }
+      body.print-report #printable-a4-report {
+        display: block !important; position: absolute; left: 0; top: 0;
+        width: 100%; color: #111; background: #fff; padding: 25px 35px;
+      }
+      @page { margin: 10mm; }
+      .no-print { display: none !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
+    .stat-card:hover { transform: translateY(-2px); }
+    .nav-btn { white-space: nowrap; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    .gradient-green { background: linear-gradient(135deg, #064e3b, #065f46); }
+    .gradient-blue { background: linear-gradient(135deg, #1e3a5f, #1e40af); }
+    .gradient-amber { background: linear-gradient(135deg, #451a03, #78350f); }
+    .gradient-red { background: linear-gradient(135deg, #450a0a, #7f1d1d); }
+    .gradient-purple { background: linear-gradient(135deg, #2e1065, #4c1d95); }
+    .gradient-pink { background: linear-gradient(135deg, #500724, #831843); }
+    .bar-fill { transition: width 0.6s ease; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div id="login-logo-container" class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center overflow-hidden shadow-inner">
+          <i class="fa-solid fa-hotel text-3xl text-indigo-400"></i>
+        </div>
+        <h1 id="login-hotel-name" class="text-2xl font-black text-white tracking-wide">GRAND HOTEL POS</h1>
+        <p class="text-xs text-slate-400 mt-1">Cost & Profit Hotel Management System</p>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+            <input type="text" id="login-username" required placeholder="Enter username" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+            <input type="password" id="login-password" required placeholder="Enter password" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-10 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition text-sm">
+            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl p-2.5 text-center font-medium">
+          Invalid username or password!
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 mt-2">
+          <span>Sign In to System</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+      <p class="text-center text-xs text-slate-600 mt-4">Default: admin / 123 &nbsp;|&nbsp; cashier / 123</p>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <div id="app-container" class="hidden flex-1 flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-60 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 flex md:flex-col justify-between shrink-0">
+      <div class="overflow-y-auto custom-scrollbar flex-1">
+        <!-- Hotel Header -->
+        <div class="p-4 border-b border-slate-800/60 flex items-center gap-3">
+          <img id="sidebar-logo" src="" class="w-10 h-10 rounded-xl object-cover hidden shadow-md" alt="Logo">
+          <div id="sidebar-logo-icon" class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
+            <i class="fa-solid fa-utensils text-lg"></i>
+          </div>
+          <div class="overflow-hidden">
+            <h2 id="sidebar-hotel-name" class="font-bold text-sm text-white truncate">Grand Hotel</h2>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="user-role-badge" class="inline-block px-2 py-0.5 text-[9px] font-bold bg-indigo-500/20 text-indigo-300 rounded-md uppercase">Admin</span>
+              <span id="sidebar-user-name" class="text-[11px] text-slate-400 truncate"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nav Links -->
+        <nav class="p-2 space-y-0.5 flex md:block overflow-x-auto">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard-btn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">
+            <i class="fa-solid fa-gauge-high w-5 text-sm"></i><span>Dashboard</span>
+          </button>
+          <button onclick="switchTab('pos')" id="tab-pos-btn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-cash-register w-5 text-sm"></i><span>POS & Billing</span>
+          </button>
+          <button onclick="switchTab('events')" id="tab-events-btn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-champagne-glasses w-5 text-sm"></i><span>Events & Orders</span>
+          </button>
+          <button onclick="switchTab('buffet')" id="tab-buffet-btn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-utensils w-5 text-sm"></i><span>Buffet & Packages</span>
+          </button>
+          <button onclick="switchTab('items')" id="tab-items-btn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-burger w-5 text-sm"></i><span>Menu, Cost & Stock</span>
+          </button>
+          <button onclick="switchTab('expenses')" id="tab-expenses-btn" class="admin-only nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-receipt w-5 text-sm"></i><span>Daily Expenses</span>
+          </button>
+          <button onclick="switchTab('reports')" id="tab-reports-btn" class="admin-only nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-chart-line w-5 text-sm"></i><span>Profit & Reports</span>
+          </button>
+          <button onclick="switchTab('settings')" id="tab-settings-btn" class="admin-only nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition">
+            <i class="fa-solid fa-sliders w-5 text-sm"></i><span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom: Profit + Logout -->
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <div id="sidebar-profit-widget" class="admin-only bg-slate-900 border border-emerald-800/40 rounded-xl p-2.5">
+          <p class="text-[10px] uppercase font-bold text-slate-400">Today's Net Profit</p>
+          <p id="sidebar-today-profit" class="text-sm font-black text-emerald-400">Rs. 0.00</p>
+        </div>
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-red-500/20 text-red-400 bg-red-500/10 hover:bg-red-500/20 text-xs font-semibold transition">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 bg-slate-900 overflow-y-auto custom-scrollbar p-4 md:p-5">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-content active fade-in">
+        <!-- Date Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 class="text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high text-indigo-400"></i> Dashboard
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">Real-time sales, profit & expense overview</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+              <i class="fa-solid fa-calendar-days text-indigo-400 text-xs"></i>
+              <input type="date" id="dash-date-from" onchange="renderDashboard()" class="bg-transparent text-xs text-white focus:outline-none w-28">
+              <span class="text-slate-500 text-xs">to</span>
+              <input type="date" id="dash-date-to" onchange="renderDashboard()" class="bg-transparent text-xs text-white focus:outline-none w-28">
+            </div>
+            <div class="flex gap-1">
+              <button onclick="setDashFilter('today')" class="dash-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">Today</button>
+              <button onclick="setDashFilter('week')" class="dash-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700 transition">Week</button>
+              <button onclick="setDashFilter('month')" class="dash-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700 transition">Month</button>
+              <button onclick="setDashFilter('all')" class="dash-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700 transition">All Time</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI CARDS ROW 1 — Sales & Profit -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+          <!-- Today Sales -->
+          <div class="col-span-1 stat-card gradient-blue border border-blue-800/40 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-calendar-day text-blue-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-blue-300 uppercase bg-blue-500/20 px-1.5 py-0.5 rounded">Today</span>
+            </div>
+            <p class="text-[10px] text-blue-200/70 font-semibold uppercase mb-1">Today Sales</p>
+            <h3 id="kpi-today-sales" class="text-base font-black text-white">Rs. 0</h3>
+            <p id="kpi-today-orders" class="text-[9px] text-blue-300 mt-0.5">0 orders</p>
+          </div>
+
+          <!-- All Sales -->
+          <div class="col-span-1 stat-card gradient-blue border border-blue-700/30 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-sack-dollar text-indigo-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-indigo-300 uppercase bg-indigo-500/20 px-1.5 py-0.5 rounded">Period</span>
+            </div>
+            <p class="text-[10px] text-slate-300/70 font-semibold uppercase mb-1">Total Sales</p>
+            <h3 id="kpi-all-sales" class="text-base font-black text-white">Rs. 0</h3>
+            <p id="kpi-all-orders" class="text-[9px] text-indigo-300 mt-0.5">0 orders</p>
+          </div>
+
+          <!-- Today Profit -->
+          <div class="col-span-1 stat-card gradient-green border border-emerald-700/40 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-trending-up text-emerald-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-emerald-300 uppercase bg-emerald-500/20 px-1.5 py-0.5 rounded">Today</span>
+            </div>
+            <p class="text-[10px] text-emerald-200/70 font-semibold uppercase mb-1">Today Profit</p>
+            <h3 id="kpi-today-profit" class="text-base font-black text-emerald-300">Rs. 0</h3>
+            <p id="kpi-today-margin" class="text-[9px] text-emerald-400 mt-0.5">0% margin</p>
+          </div>
+
+          <!-- All Profit -->
+          <div class="col-span-1 stat-card gradient-green border border-emerald-600/30 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-teal-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-chart-line text-teal-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-teal-300 uppercase bg-teal-500/20 px-1.5 py-0.5 rounded">Period</span>
+            </div>
+            <p class="text-[10px] text-slate-300/70 font-semibold uppercase mb-1">Total Profit</p>
+            <h3 id="kpi-all-profit" class="text-base font-black text-emerald-300">Rs. 0</h3>
+            <p id="kpi-all-margin" class="text-[9px] text-teal-300 mt-0.5">0% margin</p>
+          </div>
+
+          <!-- Today Expenses -->
+          <div class="col-span-1 stat-card gradient-red border border-red-700/40 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-red-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-wallet text-red-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-red-300 uppercase bg-red-500/20 px-1.5 py-0.5 rounded">Today</span>
+            </div>
+            <p class="text-[10px] text-red-200/70 font-semibold uppercase mb-1">Today Expenses</p>
+            <h3 id="kpi-today-expenses" class="text-base font-black text-red-300">Rs. 0</h3>
+            <p id="kpi-today-exp-count" class="text-[9px] text-red-400 mt-0.5">0 entries</p>
+          </div>
+
+          <!-- All Expenses -->
+          <div class="col-span-1 stat-card gradient-red border border-red-600/30 rounded-2xl p-4 shadow-xl">
+            <div class="flex justify-between items-start mb-2">
+              <div class="w-9 h-9 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                <i class="fa-solid fa-money-bill-wave text-orange-300 text-sm"></i>
+              </div>
+              <span class="text-[9px] font-bold text-orange-300 uppercase bg-orange-500/20 px-1.5 py-0.5 rounded">Period</span>
+            </div>
+            <p class="text-[10px] text-slate-300/70 font-semibold uppercase mb-1">Total Expenses</p>
+            <h3 id="kpi-all-expenses" class="text-base font-black text-orange-300">Rs. 0</h3>
+            <p id="kpi-all-exp-count" class="text-[9px] text-orange-400 mt-0.5">0 entries</p>
+          </div>
+        </div>
+
+        <!-- ROW 2: Net Profit + Events + Quick Info -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          <!-- Net Real Profit Big Card -->
+          <div class="lg:col-span-1 bg-gradient-to-br from-emerald-950 to-teal-950 border border-emerald-500/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+            <div class="flex justify-between items-center">
+              <p class="text-xs font-bold text-emerald-300 uppercase tracking-wide">Net Real Profit (Period)</p>
+              <i class="fa-solid fa-sack-dollar text-2xl text-emerald-400/40"></i>
+            </div>
+            <div class="mt-3">
+              <h2 id="kpi-net-profit" class="text-3xl font-black text-emerald-300">Rs. 0.00</h2>
+              <p class="text-xs text-emerald-400/70 mt-1">Sales – Food Cost – Expenses</p>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-emerald-900/30 rounded-xl p-2.5">
+                <p class="text-emerald-400/60 text-[10px]">Food Cost Deducted</p>
+                <p id="kpi-cogs" class="font-bold text-amber-300">Rs. 0</p>
+              </div>
+              <div class="bg-emerald-900/30 rounded-xl p-2.5">
+                <p class="text-emerald-400/60 text-[10px]">Profit Margin</p>
+                <p id="kpi-net-margin" class="font-bold text-emerald-300">0%</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Events Summary -->
+          <div class="lg:col-span-1 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-champagne-glasses text-pink-400"></i> Event Orders Summary
+            </h3>
+            <div id="dash-events-summary" class="space-y-2">
+              <p class="text-xs text-slate-500">No events recorded.</p>
+            </div>
+            <button onclick="switchTab('events')" class="mt-3 w-full text-xs text-indigo-400 hover:text-indigo-300 font-semibold border border-indigo-500/20 rounded-xl py-1.5 transition hover:bg-indigo-500/10">
+              View All Events →
+            </button>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="lg:col-span-1 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-amber-400"></i> Quick Stats
+            </h3>
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Menu Items</span>
+                <span id="qs-items" class="text-xs font-bold text-indigo-300">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Buffet Packages</span>
+                <span id="qs-buffets" class="text-xs font-bold text-amber-300">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Total Orders</span>
+                <span id="qs-orders" class="text-xs font-bold text-emerald-300">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Event Bookings</span>
+                <span id="qs-events" class="text-xs font-bold text-pink-300">0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Avg Order Value</span>
+                <span id="qs-avg-order" class="text-xs font-bold text-white">Rs. 0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Low Stock Items</span>
+                <span id="qs-low-stock" class="text-xs font-bold text-red-400">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 3: Top Selling Items + Recent Orders -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Top Selling Items -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-400"></i> Top Selling Items
+              <span class="text-[9px] text-slate-500 font-normal ml-auto">(by quantity sold)</span>
+            </h3>
+            <div id="top-selling-list" class="space-y-3">
+              <p class="text-xs text-slate-500">No sales data yet.</p>
+            </div>
+          </div>
+
+          <!-- Recent Orders -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i> Recent Orders
+            </h3>
+            <div id="dash-recent-orders" class="space-y-2 overflow-y-auto max-h-72 custom-scrollbar">
+              <p class="text-xs text-slate-500">No orders yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== POS & BILLING ==================== -->
+      <section id="tab-pos" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+          <!-- LEFT: Items Grid -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row gap-2 justify-between items-center bg-slate-950 p-3 rounded-2xl border border-slate-800">
+              <div class="relative w-full sm:w-56">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500 text-xs"></i>
+                <input type="text" id="pos-search" oninput="renderPOSItems()" placeholder="Search item or package..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              </div>
+              <div class="flex gap-1.5 w-full sm:w-auto" id="pos-cat-filter-container">
+                <button onclick="filterCategory('all', event)" class="cat-filter flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All</button>
+                <button onclick="filterCategory('buffet', event)" class="cat-filter flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400">Buffets</button>
+                <button onclick="filterCategory('item', event)" class="cat-filter flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400">Items</button>
+              </div>
+            </div>
+            <div id="pos-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[calc(100vh-220px)] p-1 custom-scrollbar"></div>
+          </div>
+
+          <!-- RIGHT: Cart & Billing -->
+          <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+            <div>
+              <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+                <h3 class="font-bold text-slate-200 text-sm flex items-center gap-2">
+                  <i class="fa-solid fa-receipt text-indigo-400"></i> Current Order
+                </h3>
+                <button onclick="clearCart()" class="text-xs text-red-400 hover:text-red-300 font-semibold transition">Clear Cart</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mb-3">
+                <select id="order-type" onchange="toggleTableInput()" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                  <option value="Dine-In">🍽️ Dine-In</option>
+                  <option value="Takeaway">🥡 Takeaway</option>
+                  <option value="Delivery">🛵 Delivery</option>
+                  <option value="Room-Service">🛎️ Room Service</option>
+                </select>
+                <input type="text" id="order-table" placeholder="Table # (e.g. T-04)" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                <input type="text" id="cust-name" placeholder="Customer Name" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+              </div>
+              <div class="mb-3">
+                <input type="tel" id="cust-phone" placeholder="Customer Mobile: 07XXXXXXXX" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+              </div>
+              <div class="overflow-y-auto max-h-[220px] border border-slate-800/80 rounded-xl p-2 bg-slate-900/50 custom-scrollbar mb-3">
+                <table class="w-full text-left text-xs">
+                  <thead class="text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                    <tr>
+                      <th class="pb-2">Item</th>
+                      <th class="pb-2 text-center">Qty</th>
+                      <th class="pb-2 text-right">Price</th>
+                      <th class="pb-2 text-right">Total</th>
+                      <th class="pb-2 text-center"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="cart-table-body" class="divide-y divide-slate-800/40 text-slate-300"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="border-t border-slate-800 pt-3 space-y-2">
+              <div class="flex justify-between text-xs text-slate-400">
+                <span>Subtotal</span>
+                <span id="cart-subtotal" class="font-semibold text-slate-200">Rs. 0.00</span>
+              </div>
+              <div class="flex justify-between items-center text-xs text-slate-400">
+                <span>Discount (Rs.)</span>
+                <input type="number" id="cart-discount" value="0" min="0" oninput="calculateTotal()" class="w-24 bg-slate-900 border border-slate-800 rounded-lg text-right px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
+              </div>
+              <div class="admin-only bg-slate-900 border border-slate-800/80 rounded-xl p-2 flex justify-between items-center text-xs">
+                <div>
+                  <span class="text-slate-400 text-[10px] block uppercase font-bold">Food Cost (වියදම)</span>
+                  <span id="cart-cost" class="font-bold text-amber-400">Rs. 0.00</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-slate-400 text-[10px] block uppercase font-bold">Profit (ලාභය)</span>
+                  <span id="cart-profit" class="font-bold text-emerald-400">Rs. 0.00</span>
+                </div>
+              </div>
+              <div class="flex justify-between text-base font-bold text-white border-t border-slate-800 pt-2">
+                <span>Net Total</span>
+                <span id="cart-total" class="text-indigo-400 text-lg">Rs. 0.00</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="processCheckout(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2.5 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-comment-sms"></i> Pay & SMS
+                </button>
+                <button onclick="processCheckout(false)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-1.5 transition">
+                  <i class="fa-solid fa-print"></i> Pay & Print
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== EVENTS & ORDERS ==================== -->
+      <section id="tab-events" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-champagne-glasses text-pink-400"></i> Event Orders & Catering
+              </h2>
+              <p class="text-xs text-slate-400">Weddings, Festivals, Dane Gewal, Mala Gewal — Plate count with cost & profit</p>
+            </div>
+            <button onclick="openEventModal()" class="bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg">
+              <i class="fa-solid fa-plus"></i> Add Event Order
+            </button>
+          </div>
+
+          <!-- Event Type Filter -->
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="filterEvents('all', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">🎊 All Events</button>
+            <button onclick="filterEvents('wedding', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700">💍 Weddings</button>
+            <button onclick="filterEvents('festival', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700">🎉 Festivals</button>
+            <button onclick="filterEvents('funeral', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700">🕊️ Mala Gewal</button>
+            <button onclick="filterEvents('dane', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700">🙏 Dane Gewal</button>
+            <button onclick="filterEvents('other', event)" class="evt-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-400 hover:bg-slate-700">📌 Other</button>
+          </div>
+
+          <!-- Events Summary Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-gradient-to-br from-pink-950 to-rose-950 border border-pink-700/30 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-champagne-glasses text-pink-400"></i><span class="text-xs font-bold text-pink-300">Total Events</span></div>
+              <h3 id="evt-total-count" class="text-2xl font-black text-white">0</h3>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-950 to-blue-950 border border-indigo-700/30 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-plates-utensils text-indigo-400"></i><span class="text-xs font-bold text-indigo-300">Total Plates</span></div>
+              <h3 id="evt-total-plates" class="text-2xl font-black text-white">0</h3>
+            </div>
+            <div class="bg-gradient-to-br from-emerald-950 to-teal-950 border border-emerald-700/30 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-sack-dollar text-emerald-400"></i><span class="text-xs font-bold text-emerald-300">Events Revenue</span></div>
+              <h3 id="evt-total-revenue" class="text-xl font-black text-emerald-300">Rs. 0</h3>
+            </div>
+            <div class="bg-gradient-to-br from-amber-950 to-orange-950 border border-amber-700/30 rounded-2xl p-4">
+              <div class="flex items-center gap-2 mb-2"><i class="fa-solid fa-chart-pie text-amber-400"></i><span class="text-xs font-bold text-amber-300">Events Profit</span></div>
+              <h3 id="evt-total-profit" class="text-xl font-black text-amber-300">Rs. 0</h3>
+            </div>
+          </div>
+
+          <!-- Events Grid -->
+          <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <p class="text-xs text-slate-500 col-span-full text-center py-8">No events yet. Click "Add Event Order" to start.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BUFFET & PACKAGES ==================== -->
+      <section id="tab-buffet" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex justify-between items-center bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Buffet & Custom Package Builder</h2>
+              <p class="text-xs text-slate-400">Manage packages with cost per head, selling price, and profit margin</p>
+            </div>
+            <button onclick="openBuffetModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Create Buffet Package
+            </button>
+          </div>
+          <div id="buffet-packages-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MENU ITEMS ==================== -->
+      <section id="tab-items" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Menu Items, Cost & Profit Analysis</h2>
+              <p class="text-xs text-slate-400">Set Cost Price (වියදම) and Selling Price (විකුණුම්) to track profit per item</p>
+            </div>
+            <button onclick="openItemModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Add Item
+            </button>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-900 border-b border-slate-800 text-[11px] font-semibold uppercase text-slate-400">
+                <tr>
+                  <th class="p-3 text-center w-16">Photo</th>
+                  <th class="p-3">Item Name</th>
+                  <th class="p-3">Category</th>
+                  <th class="p-3 text-right">Cost (වියදම)</th>
+                  <th class="p-3 text-right">Selling Price</th>
+                  <th class="p-3 text-right">Profit / Item</th>
+                  <th class="p-3 text-center">Stock</th>
+                  <th class="p-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="items-table-body" class="divide-y border-slate-800/60 text-xs text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DAILY EXPENSES ==================== -->
+      <section id="tab-expenses" class="tab-content">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Hotel Daily Expenses (දෛනික වියදම්)</h2>
+              <p class="text-xs text-slate-400">Gas, Meat/Fish, Veggies, Utilities, Wages — Real Net Profit calculation</p>
+            </div>
+            <button onclick="openExpenseModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Add Expense
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-xl"><i class="fa-solid fa-wallet"></i></div>
+              <div><p class="text-xs text-slate-400">Total Expenses</p><h3 id="expense-total-amount" class="text-xl font-bold text-white">Rs. 0.00</h3></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl"><i class="fa-solid fa-gas-pump"></i></div>
+              <div><p class="text-xs text-slate-400">Kitchen & Ingredients</p><h3 id="expense-kitchen-amount" class="text-xl font-bold text-white">Rs. 0.00</h3></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl"><i class="fa-solid fa-bolt"></i></div>
+              <div><p class="text-xs text-slate-400">Utilities & Wages</p><h3 id="expense-utilities-amount" class="text-xl font-bold text-white">Rs. 0.00</h3></div>
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-indigo-400"></i> Expenses History</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                  <tr>
+                    <th class="p-3">Date</th>
+                    <th class="p-3">Category</th>
+                    <th class="p-3">Description</th>
+                    <th class="p-3 text-right">Amount (Rs.)</th>
+                    <th class="p-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="expenses-table-body" class="divide-y border-slate-800/60 text-slate-300"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REPORTS ==================== -->
+      <section id="tab-reports" class="tab-content">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">Financial Profit & Audit Analytics</h2>
+              <p class="text-xs text-slate-400">Total Sales, COGS, Expenses, and Real Net Profit</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <select id="report-date-filter" onchange="renderReports()" class="bg-slate-900 border border-slate-800 text-xs text-white rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                <option value="all">All Time</option>
+                <option value="today">Today</option>
+                <option value="month">This Month</option>
+              </select>
+              <button onclick="printA4Report()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i> Print A4
+              </button>
+              <button onclick="exportCSVReport()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-csv"></i> CSV
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-400 uppercase">Total Revenue</p>
+              <h3 id="report-total-sales" class="text-xl font-bold text-indigo-400 mt-1">Rs. 0.00</h3>
+              <p id="report-total-orders" class="text-[10px] text-slate-500 mt-1">0 Orders</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-400 uppercase">Total Food Cost</p>
+              <h3 id="report-total-cost" class="text-xl font-bold text-amber-400 mt-1">Rs. 0.00</h3>
+              <p class="text-[10px] text-slate-500 mt-1">Cost of Goods Sold (COGS)</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+              <p class="text-xs text-slate-400 uppercase">Daily Expenses</p>
+              <h3 id="report-total-expenses" class="text-xl font-bold text-red-400 mt-1">Rs. 0.00</h3>
+              <p class="text-[10px] text-slate-500 mt-1">Gas, Veg, Wages, Utilities</p>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-4">
+              <div class="flex justify-between items-center">
+                <p class="text-xs text-emerald-300 font-bold uppercase">Net Hotel Profit</p>
+                <i class="fa-solid fa-sack-dollar text-emerald-400"></i>
+              </div>
+              <h3 id="report-net-profit" class="text-2xl font-black text-emerald-400 mt-1">Rs. 0.00</h3>
+              <p id="report-profit-margin" class="text-[10px] font-bold text-emerald-300 mt-1">Profit Margin: 0%</p>
+            </div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-list-check text-indigo-400"></i> Orders, Cost & Profit Log</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                  <tr>
+                    <th class="p-3">Order ID</th>
+                    <th class="p-3">Date</th>
+                    <th class="p-3">Type</th>
+                    <th class="p-3">Cashier</th>
+                    <th class="p-3 text-right">Revenue</th>
+                    <th class="p-3 text-right">Cost</th>
+                    <th class="p-3 text-right">Profit</th>
+                    <th class="p-3 text-center">Margin</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-body" class="divide-y border-slate-800/60 text-slate-300"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS ==================== -->
+      <section id="tab-settings" class="tab-content">
+        <div class="max-w-4xl mx-auto space-y-5">
+          <!-- Password Management -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-user-lock text-indigo-400"></i> User Accounts & Passwords
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-3">
+                <span class="text-xs font-bold text-indigo-400 uppercase flex items-center gap-2"><i class="fa-solid fa-user-shield"></i> Admin Account</span>
+                <div><label class="block text-[11px] font-semibold text-slate-400 mb-1">Admin Username</label><input type="text" id="setting-admin-user" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div>
+                <div><label class="block text-[11px] font-semibold text-slate-400 mb-1">Admin Password</label><input type="password" id="setting-admin-pass" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div>
+              </div>
+              <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl space-y-3">
+                <span class="text-xs font-bold text-emerald-400 uppercase flex items-center gap-2"><i class="fa-solid fa-cash-register"></i> Cashier Account</span>
+                <div><label class="block text-[11px] font-semibold text-slate-400 mb-1">Cashier Username</label><input type="text" id="setting-cashier-user" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div>
+                <div><label class="block text-[11px] font-semibold text-slate-400 mb-1">Cashier Password</label><input type="password" id="setting-cashier-pass" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"></div>
+              </div>
+            </div>
+            <button onclick="saveAccountCredentials()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">Save Passwords</button>
+          </div>
+
+          <!-- Hotel Branding -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-hotel text-indigo-400"></i> Hotel Branding & Receipt Header
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-400 mb-1">Hotel / Restaurant Name</label><input type="text" id="setting-hotel-name" value="Grand Hotel & Restaurant" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+              <div><label class="block text-xs font-semibold text-slate-400 mb-1">Contact Phone</label><input type="text" id="setting-hotel-phone" value="0771234567" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+              <div class="md:col-span-2"><label class="block text-xs font-semibold text-slate-400 mb-1">Address / Bill Footer</label><input type="text" id="setting-hotel-address" value="No. 12, Main Street, Sri Lanka" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Upload Hotel Logo</label>
+                <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+              </div>
+              <div class="flex items-center gap-3">
+                <div id="settings-logo-preview-box" class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden">
+                  <i class="fa-solid fa-image text-slate-600 text-lg"></i>
+                </div>
+                <span class="text-xs text-slate-400">Hotel Logo Preview</span>
+              </div>
+            </div>
+            <button onclick="saveHotelSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">Save Branding</button>
+          </div>
+
+          <!-- SMS Gateway -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-mobile-screen-button text-indigo-400"></i> Mobile SMS Gateway
+            </h3>
+            <div class="space-y-3">
+              <div><label class="block text-xs font-semibold text-slate-400 mb-1">SMS Webhook Endpoint</label><input type="text" id="setting-sms-api" value="https://api.sms-gateway.local/send" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+              <div><label class="block text-xs font-semibold text-slate-400 mb-1">SMS Template</label><textarea id="setting-sms-template" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">Thank you for visiting {HOTEL_NAME}! Bill Total: Rs.{AMOUNT}. Bill ID: {BILL_ID}. Have a great day!</textarea></div>
+            </div>
+            <button onclick="saveSMSSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">Save SMS Config</button>
+          </div>
+
+          <!-- Data Management -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-2 flex items-center gap-2">
+              <i class="fa-solid fa-database text-amber-400"></i> Data Management
+            </h3>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="loadDemoData()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Data
+              </button>
+              <button onclick="clearAllOrders()" class="bg-red-700 hover:bg-red-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-trash"></i> Clear All Orders
+              </button>
+              <button onclick="exportAllData()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-download"></i> Export Backup
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: BUFFET PACKAGE ==================== -->
+  <div id="modal-buffet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="modal-buffet-title" class="text-base font-bold text-white">Create Buffet Package</h3>
+        <button onclick="closeBuffetModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="buffet-form" onsubmit="saveBuffetPackage(event)" class="space-y-3">
+        <input type="hidden" id="buffet-id">
+        <input type="hidden" id="buffet-image-data">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Package Photo</label>
+          <div class="flex items-center gap-3">
+            <div id="buffet-image-preview" class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-utensils text-slate-600"></i></div>
+            <input type="file" id="buffet-image-file" accept="image/*" onchange="handleBuffetPhotoUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-300 hover:file:bg-slate-700">
+          </div>
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Package Name</label><input type="text" id="buffet-name" required placeholder="e.g., Executive Dinner Buffet" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Cost Price / Head (Rs.)</label><input type="number" step="0.01" id="buffet-cost" required placeholder="1800.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Selling Price / Head (Rs.)</label><input type="number" step="0.01" id="buffet-price" required placeholder="3200.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Included Food Items (comma separated)</label><textarea id="buffet-items-text" rows="2" placeholder="Fried Rice, Chicken Curry, Salad, Ice Cream..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeBuffetModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Save Package</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MENU ITEM ==================== -->
+  <div id="modal-item" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="modal-item-title" class="text-base font-bold text-white">Add Menu Item</h3>
+        <button onclick="closeItemModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="item-form" onsubmit="saveMenuItem(event)" class="space-y-3">
+        <input type="hidden" id="item-id">
+        <input type="hidden" id="item-image-data">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Food Item Photo</label>
+          <div class="flex items-center gap-3">
+            <div id="item-image-preview" class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-bowl-food text-slate-600"></i></div>
+            <input type="file" id="item-image-file" accept="image/*" onchange="handleItemPhotoUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-300 hover:file:bg-slate-700">
+          </div>
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Item Name</label><input type="text" id="item-name" required placeholder="e.g., Chicken Kottu" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Cost Price (Rs.)</label><input type="number" step="0.01" id="item-cost" required placeholder="650.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Selling Price (Rs.)</label><input type="number" step="0.01" id="item-price" required placeholder="1200.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Category</label>
+            <select id="item-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+              <option value="Mains">Mains</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Short Eats">Short Eats</option>
+              <option value="Rice & Curry">Rice & Curry</option>
+              <option value="Kottu">Kottu</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Stock Qty</label><input type="number" id="item-stock" value="100" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPENSE ==================== -->
+  <div id="modal-expense" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Record Daily Expense (වියදමක් දැමීම)</h3>
+        <button onclick="closeExpenseModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="expense-form" onsubmit="saveExpense(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Category</label>
+          <select id="expense-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+            <option value="Kitchen">Kitchen Ingredients / Meat / Veg</option>
+            <option value="Gas">Gas & Fuel</option>
+            <option value="Wages">Daily Staff Wages</option>
+            <option value="Utilities">Electricity / Water / Internet</option>
+            <option value="Maintenance">Repairs & Cleaning</option>
+            <option value="Other">Other Expenses</option>
+          </select>
+        </div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Amount (Rs.)</label><input type="number" step="0.01" id="expense-amount" required placeholder="5000.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Description</label><input type="text" id="expense-note" required placeholder="e.g. Bought 10kg Chicken & Vegetables" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EVENT ORDER ==================== -->
+  <div id="modal-event" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 id="modal-event-title" class="text-base font-bold text-white">Add Event Order</h3>
+        <button onclick="closeEventModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="event-form" onsubmit="saveEventOrder(event)" class="space-y-3">
+        <input type="hidden" id="event-id">
+        <input type="hidden" id="event-image-data">
+
+        <!-- Event Photo -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Event Photo (optional)</label>
+          <div class="flex items-center gap-3">
+            <div id="event-image-preview" class="w-16 h-16 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0"><i class="fa-solid fa-champagne-glasses text-slate-600"></i></div>
+            <input type="file" id="event-image-file" accept="image/*" onchange="handleEventPhotoUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-pink-300 hover:file:bg-slate-700">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Event Type</label>
+            <select id="event-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+              <option value="wedding">💍 Wedding (මංගල්‍ය)</option>
+              <option value="festival">🎉 Festival (ඉදිරිය ඉදිරිය)</option>
+              <option value="funeral">🕊️ Mala Gewal (මළ ගෙවල්)</option>
+              <option value="dane">🙏 Dane Gewal (දාන ගෙවල්)</option>
+              <option value="birthday">🎂 Birthday (උපන්දිනය)</option>
+              <option value="corporate">🏢 Corporate Event</option>
+              <option value="other">📌 Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Event Date</label>
+            <input type="date" id="event-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+          </div>
+        </div>
+
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Event Name / Client</label><input type="text" id="event-name" required placeholder="e.g. Silva & Perera Wedding" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500"></div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Venue / Location</label><input type="text" id="event-venue" placeholder="e.g. Colombo City Hotel, Kandy Road" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500"></div>
+
+        <div class="bg-slate-800/50 rounded-xl p-3 space-y-3">
+          <p class="text-xs font-bold text-slate-300">Plate & Pricing Details</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Total Plates</label>
+              <input type="number" id="event-plates" required min="1" placeholder="200" oninput="calcEventProfit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Cost / Plate (Rs.)</label>
+              <input type="number" step="0.01" id="event-cost-per-plate" required placeholder="850" oninput="calcEventProfit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Price / Plate (Rs.)</label>
+              <input type="number" step="0.01" id="event-price-per-plate" required placeholder="1500" oninput="calcEventProfit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+            </div>
+          </div>
+          <!-- Live Preview -->
+          <div id="event-profit-preview" class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700 text-xs hidden">
+            <div class="text-center"><p class="text-slate-400 text-[10px]">Total Revenue</p><p id="ev-prev-revenue" class="font-bold text-indigo-300">Rs. 0</p></div>
+            <div class="text-center"><p class="text-slate-400 text-[10px]">Total Cost</p><p id="ev-prev-cost" class="font-bold text-amber-300">Rs. 0</p></div>
+            <div class="text-center"><p class="text-slate-400 text-[10px]">Profit</p><p id="ev-prev-profit" class="font-bold text-emerald-300">Rs. 0</p></div>
+          </div>
+        </div>
+
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Menu / Notes</label><textarea id="event-notes" rows="2" placeholder="Fried Rice, Chicken Curry, Desserts, Welcome Drinks..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500"></textarea></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Payment Status</label>
+          <select id="event-payment-status" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-500">
+            <option value="pending">⏳ Pending</option>
+            <option value="advance">💰 Advance Paid</option>
+            <option value="paid">✅ Fully Paid</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white text-xs font-semibold">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== THERMAL RECEIPT ==================== -->
+  <div id="printable-receipt" class="hidden">
+    <div style="text-align:center;margin-bottom:12px;">
+      <h2 id="receipt-hotel-name" style="font-size:16px;font-weight:bold;margin:0;text-transform:uppercase;">Grand Hotel</h2>
+      <p id="receipt-hotel-address" style="font-size:11px;margin:3px 0;">No. 12 Main Street</p>
+      <p id="receipt-hotel-phone" style="font-size:11px;margin:0;">Tel: 0771234567</p>
+      <hr style="border-top:1px dashed #000;margin:8px 0;">
+    </div>
+    <div style="font-size:11px;margin-bottom:8px;">
+      <p style="margin:2px 0;"><strong>Bill No:</strong> <span id="receipt-bill-id">#1001</span></p>
+      <p style="margin:2px 0;"><strong>Date:</strong> <span id="receipt-date">--</span></p>
+      <p style="margin:2px 0;"><strong>Type:</strong> <span id="receipt-type">Dine-In</span> <span id="receipt-table-info"></span></p>
+      <p style="margin:2px 0;"><strong>Cashier:</strong> <span id="receipt-cashier">Admin</span></p>
+      <p style="margin:2px 0;"><strong>Customer:</strong> <span id="receipt-phone">--</span></p>
+    </div>
+    <hr style="border-top:1px dashed #000;margin:8px 0;">
+    <table style="width:100%;font-size:11px;text-align:left;border-collapse:collapse;">
+      <thead><tr style="border-bottom:1px solid #000;"><th style="padding:3px 0;">Item</th><th style="padding:3px 0;text-align:center;">Qty</th><th style="padding:3px 0;text-align:right;">Price</th><th style="padding:3px 0;text-align:right;">Total</th></tr></thead>
+      <tbody id="receipt-items-body"></tbody>
+    </table>
+    <hr style="border-top:1px dashed #000;margin:8px 0;">
+    <div style="font-size:11px;text-align:right;">
+      <p style="margin:2px 0;"><strong>Subtotal:</strong> Rs. <span id="receipt-subtotal">0.00</span></p>
+      <p style="margin:2px 0;"><strong>Discount:</strong> Rs. <span id="receipt-discount">0.00</span></p>
+      <p style="margin:4px 0;font-size:13px;"><strong>Net Total:</strong> Rs. <span id="receipt-total">0.00</span></p>
+    </div>
+    <div style="text-align:center;margin-top:15px;font-size:10px;"><p style="margin:0;">Thank you! Please Come Again.</p></div>
+  </div>
+
+  <!-- ==================== A4 REPORT ==================== -->
+  <div id="printable-a4-report" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #333;padding-bottom:15px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:15px;">
+        <img id="a4-report-logo" src="" style="width:60px;height:60px;object-fit:cover;border-radius:8px;display:none;" alt="Logo">
+        <div>
+          <h1 id="a4-hotel-name" style="font-size:22px;font-weight:bold;margin:0;color:#111;">Grand Hotel</h1>
+          <p id="a4-hotel-address" style="font-size:12px;margin:3px 0;color:#555;"></p>
+          <p id="a4-hotel-phone" style="font-size:12px;margin:0;color:#555;"></p>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <h2 style="font-size:16px;font-weight:bold;color:#047857;margin:0;text-transform:uppercase;">FINANCIAL PROFIT & LOSS AUDIT</h2>
+        <p style="font-size:11px;margin:3px 0;color:#666;"><strong>Generated:</strong> <span id="a4-report-date">--</span></p>
+        <p style="font-size:11px;margin:0;color:#666;"><strong>Period:</strong> <span id="a4-report-period">All Time</span></p>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:25px;">
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#f8fafc;"><div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Gross Sales</div><div id="a4-total-revenue" style="font-size:16px;font-weight:bold;color:#0f172a;margin-top:3px;">Rs. 0.00</div></div>
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#f8fafc;"><div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Food Cost (COGS)</div><div id="a4-total-cogs" style="font-size:16px;font-weight:bold;color:#b45309;margin-top:3px;">Rs. 0.00</div></div>
+      <div style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#f8fafc;"><div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Daily Expenses</div><div id="a4-total-expenses" style="font-size:16px;font-weight:bold;color:#dc2626;margin-top:3px;">Rs. 0.00</div></div>
+      <div style="flex:1.2;border:2px solid #059669;border-radius:8px;padding:10px 12px;background:#ecfdf5;"><div style="font-size:10px;color:#065f46;font-weight:bold;text-transform:uppercase;">NET PROFIT</div><div id="a4-net-profit" style="font-size:18px;font-weight:bold;color:#047857;margin-top:3px;">Rs. 0.00</div><div id="a4-margin-rate" style="font-size:9px;color:#065f46;font-weight:bold;">Margin: 0%</div></div>
+    </div>
+    <h3 style="font-size:12px;font-weight:bold;margin-bottom:6px;color:#1e293b;text-transform:uppercase;">Order Profit Breakdown</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:10px;text-align:left;margin-bottom:25px;">
+      <thead><tr style="background:#f1f5f9;border-top:1px solid #cbd5e1;border-bottom:2px solid #94a3b8;"><th style="padding:6px;">Order ID</th><th style="padding:6px;">Date & Time</th><th style="padding:6px;">Type</th><th style="padding:6px;">Cashier</th><th style="padding:6px;text-align:right;">Revenue</th><th style="padding:6px;text-align:right;">Cost</th><th style="padding:6px;text-align:right;">Profit</th></tr></thead>
+      <tbody id="a4-report-rows"></tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;margin-top:40px;padding-top:15px;">
+      <div style="text-align:center;width:180px;"><div style="border-bottom:1px dashed #64748b;margin-bottom:6px;"></div><p style="font-size:10px;margin:0;color:#475569;">Prepared By (Staff)</p></div>
+      <div style="text-align:center;width:180px;"><div style="border-bottom:1px dashed #64748b;margin-bottom:6px;"></div><p style="font-size:10px;margin:0;color:#475569;">Hotel Owner / MD</p></div>
+    </div>
+    <div style="text-align:center;margin-top:25px;font-size:9px;color:#94a3b8;">Confidential Financial Audit | Grand Hotel POS</div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    let currentUser = null;
+    let currentCategoryFilter = 'all';
+    let currentEventFilter = 'all';
+
+    let appData = {
+      hotel: { name: "Grand Hotel & Restaurant", phone: "0771234567", address: "No. 48, Main Street, Sri Lanka", logo: "" },
+      users: [
+        { username: "admin", password: "123", role: "admin", name: "Hotel Owner / Admin" },
+        { username: "cashier", password: "123", role: "cashier", name: "Front Cashier" }
+      ],
+      smsConfig: { apiEndpoint: "https://api.sms-gateway.local/send", template: "Thank you for visiting {HOTEL_NAME}! Bill Total: Rs.{AMOUNT}. Bill ID: {BILL_ID}." },
+      buffets: [
+        { id: "b1", name: "Lunch Buffet - Gold", costPrice: 1500, price: 2500, image: "", items: ["Fried Rice", "Chicken Curry", "Fish Amberella", "Salad", "Ice Cream"] },
+        { id: "b2", name: "Dinner Buffet - Premium", costPrice: 2000, price: 3200, image: "", items: ["Noodles", "Devilled Chicken", "Pork Stew", "Soup", "Fruit Salad"] }
+      ],
+      items: [
+        { id: "i1", name: "Chicken Kottu", costPrice: 650, price: 1200, stock: 45, category: "Kottu", image: "" },
+        { id: "i2", name: "Fruit Juice", costPrice: 150, price: 350, stock: 80, category: "Beverages", image: "" },
+        { id: "i3", name: "Watalappan", costPrice: 100, price: 250, stock: 35, category: "Desserts", image: "" },
+        { id: "i4", name: "Rice & Chicken Curry", costPrice: 400, price: 750, stock: 60, category: "Rice & Curry", image: "" },
+        { id: "i5", name: "Egg Kottu", costPrice: 350, price: 700, stock: 40, category: "Kottu", image: "" }
+      ],
+      expenses: [
+        { id: "exp1", date: new Date().toLocaleDateString(), category: "Kitchen", note: "Bought Vegetables & Spices", amount: 4500 },
+        { id: "exp2", date: new Date().toLocaleDateString(), category: "Gas", note: "Gas cylinder refill x2", amount: 3200 }
+      ],
+      events: [],
+      cart: [],
+      orders: []
+    };
+
+    // ==================== STORAGE ====================
+    function loadStorage() {
+      const saved = localStorage.getItem("hotel_pos_db_v2");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appData = { ...appData, ...parsed };
+          if (!appData.users) appData.users = [{ username: "admin", password: "123", role: "admin", name: "Hotel Owner / Admin" }, { username: "cashier", password: "123", role: "cashier", name: "Front Cashier" }];
+          if (!appData.expenses) appData.expenses = [];
+          if (!appData.events) appData.events = [];
+        } catch(e) { console.error("Storage error", e); }
+      }
+    }
+    function saveStorage() {
+      try { localStorage.setItem("hotel_pos_db_v2", JSON.stringify(appData)); }
+      catch (e) { alert("Storage full! Please reduce photo sizes."); }
+    }
+
+    // ==================== AUTH ====================
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') { input.type = 'text'; icon.classList.replace('fa-eye','fa-eye-slash'); }
+      else { input.type = 'password'; icon.classList.replace('fa-eye-slash','fa-eye'); }
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      const user = appData.users.find(u => u.username.toLowerCase() === username && u.password === password);
+      const errDiv = document.getElementById("login-error");
+      if (user) {
+        currentUser = user;
+        errDiv.classList.add("hidden");
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("app-container").classList.remove("hidden");
+        document.getElementById("app-container").style.display = "flex";
+        document.getElementById("sidebar-user-name").innerText = user.name || user.username;
+        applyRolePermissions();
+        setDashFilter('today');
+        renderAll();
+      } else {
+        errDiv.classList.remove("hidden");
+      }
+    }
+    function logout() {
+      currentUser = null;
+      document.getElementById("app-container").classList.add("hidden");
+      document.getElementById("app-container").style.display = "none";
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("login-password").value = "";
+      document.getElementById("login-error").classList.add("hidden");
+    }
+    function applyRolePermissions() {
+      const badge = document.getElementById("user-role-badge");
+      const adminEls = document.querySelectorAll(".admin-only");
+      if (currentUser && currentUser.role === 'admin') {
+        badge.innerText = "Admin";
+        badge.className = "inline-block px-2 py-0.5 text-[9px] font-bold bg-indigo-500/20 text-indigo-300 rounded-md uppercase";
+        adminEls.forEach(el => el.classList.remove("hidden"));
+      } else {
+        badge.innerText = "Cashier";
+        badge.className = "inline-block px-2 py-0.5 text-[9px] font-bold bg-emerald-500/20 text-emerald-300 rounded-md uppercase";
+        adminEls.forEach(el => el.classList.add("hidden"));
+      }
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(name) {
+      document.querySelectorAll(".tab-content").forEach(el => { el.classList.remove("active"); el.classList.add("hidden-tab"); });
+      document.querySelectorAll(".nav-btn").forEach(el => {
+        el.classList.remove("bg-indigo-600","text-white");
+        el.classList.add("text-slate-400");
+      });
+      const tab = document.getElementById(`tab-${name}`);
+      if (tab) { tab.classList.add("active"); tab.classList.remove("hidden-tab"); tab.style.display = "block"; }
+      // Hide others
+      document.querySelectorAll(".tab-content").forEach(el => {
+        if (el.id !== `tab-${name}`) el.style.display = "none";
+      });
+      const btn = document.getElementById(`tab-${name}-btn`);
+      if (btn) { btn.classList.add("bg-indigo-600","text-white"); btn.classList.remove("text-slate-400"); }
+
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'events') renderEvents();
+    }
+
+    // Override switchTab to work properly
+    function switchTab(name) {
+      document.querySelectorAll(".tab-content").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".nav-btn").forEach(el => {
+        el.classList.remove("bg-indigo-600","text-white");
+        el.classList.add("text-slate-400");
+      });
+      const tab = document.getElementById(`tab-${name}`);
+      if (tab) tab.style.display = "block";
+      const btn = document.getElementById(`tab-${name}-btn`);
+      if (btn) { btn.classList.add("bg-indigo-600","text-white"); btn.classList.remove("text-slate-400"); }
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'events') renderEvents();
+    }
+
+    // ==================== DASHBOARD ====================
+    let dashMode = 'today';
+
+    function setDashFilter(mode) {
+      dashMode = mode;
+      const now = new Date();
+      let from, to;
+      if (mode === 'today') {
+        from = to = now.toISOString().slice(0,10);
+      } else if (mode === 'week') {
+        const d = new Date(now); d.setDate(d.getDate() - 6);
+        from = d.toISOString().slice(0,10); to = now.toISOString().slice(0,10);
+      } else if (mode === 'month') {
+        from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+        to = now.toISOString().slice(0,10);
+      } else {
+        from = ''; to = '';
+      }
+      document.getElementById('dash-date-from').value = from;
+      document.getElementById('dash-date-to').value = to;
+      document.querySelectorAll('.dash-filter-btn').forEach(b => { b.classList.remove('bg-indigo-600','text-white'); b.classList.add('bg-slate-800','text-slate-400'); });
+      const idx = ['today','week','month','all'].indexOf(mode);
+      const btns = document.querySelectorAll('.dash-filter-btn');
+      if (btns[idx]) { btns[idx].classList.add('bg-indigo-600','text-white'); btns[idx].classList.remove('bg-slate-800','text-slate-400'); }
+      renderDashboard();
+    }
+
+    function getDashOrders() {
+      const from = document.getElementById('dash-date-from')?.value;
+      const to = document.getElementById('dash-date-to')?.value;
+      if (!from && !to) return appData.orders;
+      return appData.orders.filter(o => {
+        const d = new Date(o.timestamp || o.date).toISOString().slice(0,10);
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        return true;
+      });
+    }
+    function getDashExpenses() {
+      const from = document.getElementById('dash-date-from')?.value;
+      const to = document.getElementById('dash-date-to')?.value;
+      if (!from && !to) return appData.expenses || [];
+      return (appData.expenses || []).filter(e => {
+        const d = new Date(e.timestamp || e.date);
+        const ds = isNaN(d) ? '' : d.toISOString().slice(0,10);
+        if (from && ds < from) return false;
+        if (to && ds > to) return false;
+        return true;
+      });
+    }
+
+    function renderDashboard() {
+      const todayStr = new Date().toISOString().slice(0,10);
+      const todayOrders = appData.orders.filter(o => new Date(o.timestamp || o.date).toISOString().slice(0,10) === todayStr);
+      const todayExp = (appData.expenses || []).filter(e => {
+        const d = new Date(e.timestamp || e.date); const ds = isNaN(d) ? e.date : d.toISOString().slice(0,10);
+        return ds === todayStr;
+      });
+      const periodOrders = getDashOrders();
+      const periodExp = getDashExpenses();
+
+      const todaySales = todayOrders.reduce((s,o) => s + o.total, 0);
+      const todayProfit = todayOrders.reduce((s,o) => s + (o.profit||0), 0);
+      const todayCost = todayOrders.reduce((s,o) => s + (o.cost||0), 0);
+      const todayExpTotal = todayExp.reduce((s,e) => s + e.amount, 0);
+      const todayNetProfit = todayProfit - todayExpTotal;
+      const todayMargin = todaySales > 0 ? ((todayProfit/todaySales)*100).toFixed(1) : 0;
+
+      const allSales = periodOrders.reduce((s,o) => s + o.total, 0);
+      const allProfit = periodOrders.reduce((s,o) => s + (o.profit||0), 0);
+      const allCost = periodOrders.reduce((s,o) => s + (o.cost||0), 0);
+      const allExpTotal = periodExp.reduce((s,e) => s + e.amount, 0);
+      const allNetProfit = allProfit - allExpTotal;
+      const allMargin = allSales > 0 ? ((allProfit/allSales)*100).toFixed(1) : 0;
+      const netMargin = allSales > 0 ? ((allNetProfit/allSales)*100).toFixed(1) : 0;
+
+      setText('kpi-today-sales', 'Rs. ' + fmt(todaySales));
+      setText('kpi-today-orders', todayOrders.length + ' orders');
+      setText('kpi-all-sales', 'Rs. ' + fmt(allSales));
+      setText('kpi-all-orders', periodOrders.length + ' orders');
+      setText('kpi-today-profit', 'Rs. ' + fmt(todayProfit));
+      setText('kpi-today-margin', todayMargin + '% margin');
+      setText('kpi-all-profit', 'Rs. ' + fmt(allProfit));
+      setText('kpi-all-margin', allMargin + '% margin');
+      setText('kpi-today-expenses', 'Rs. ' + fmt(todayExpTotal));
+      setText('kpi-today-exp-count', todayExp.length + ' entries');
+      setText('kpi-all-expenses', 'Rs. ' + fmt(allExpTotal));
+      setText('kpi-all-exp-count', periodExp.length + ' entries');
+      setText('kpi-net-profit', 'Rs. ' + allNetProfit.toFixed(2));
+      setText('kpi-cogs', 'Rs. ' + fmt(allCost));
+      setText('kpi-net-margin', netMargin + '%');
+      setText('sidebar-today-profit', 'Rs. ' + todayNetProfit.toFixed(2));
+
+      // Quick Stats
+      setText('qs-items', appData.items.length);
+      setText('qs-buffets', appData.buffets.length);
+      setText('qs-orders', appData.orders.length);
+      setText('qs-events', (appData.events||[]).length);
+      const avgOrder = appData.orders.length > 0 ? appData.orders.reduce((s,o) => s+o.total,0)/appData.orders.length : 0;
+      setText('qs-avg-order', 'Rs. ' + fmt(avgOrder));
+      const lowStock = appData.items.filter(i => (i.stock||0) < 10).length;
+      setText('qs-low-stock', lowStock);
+
+      // Top Selling Items
+      renderTopSelling(periodOrders);
+      // Recent Orders
+      renderRecentOrders();
+      // Events Summary
+      renderDashEventsSummary();
+    }
+
+    function renderTopSelling(orders) {
+      const salesMap = {};
+      orders.forEach(o => {
+        (o.items||[]).forEach(i => {
+          if (!salesMap[i.name]) salesMap[i.name] = { qty: 0, revenue: 0, type: i.type };
+          salesMap[i.name].qty += i.qty;
+          salesMap[i.name].revenue += i.price * i.qty;
+        });
+      });
+      const sorted = Object.entries(salesMap).sort((a,b) => b[1].qty - a[1].qty).slice(0, 7);
+      const container = document.getElementById('top-selling-list');
+      if (sorted.length === 0) { container.innerHTML = '<p class="text-xs text-slate-500">No sales data for selected period.</p>'; return; }
+      const maxQty = sorted[0][1].qty || 1;
+      container.innerHTML = sorted.map(([name, data], i) => {
+        const pct = Math.round((data.qty / maxQty) * 100);
+        const colors = ['bg-amber-500','bg-indigo-500','bg-emerald-500','bg-pink-500','bg-blue-500','bg-purple-500','bg-red-500'];
+        const color = colors[i % colors.length];
+        return `<div>
+          <div class="flex justify-between items-center mb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full ${color} flex items-center justify-center text-white text-[9px] font-bold">${i+1}</span>
+              <span class="text-xs font-medium text-white truncate max-w-[140px]">${name}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-white">${data.qty} sold</span>
+              <span class="text-[10px] text-slate-400 ml-2">Rs.${fmt(data.revenue)}</span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-1.5">
+            <div class="bar-fill ${color} h-1.5 rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderRecentOrders() {
+      const container = document.getElementById('dash-recent-orders');
+      const recent = appData.orders.slice(0, 10);
+      if (recent.length === 0) { container.innerHTML = '<p class="text-xs text-slate-500">No orders yet.</p>'; return; }
+      container.innerHTML = recent.map(o => `
+        <div class="flex items-center justify-between bg-slate-900 rounded-xl px-3 py-2 border border-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center"><i class="fa-solid fa-receipt text-indigo-400 text-[10px]"></i></div>
+            <div>
+              <p class="text-xs font-bold text-white">${o.billId}</p>
+              <p class="text-[10px] text-slate-400">${o.orderType||'Dine-In'} &bull; ${o.cashier}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold text-indigo-300">Rs. ${fmt(o.total)}</p>
+            <p class="text-[10px] text-emerald-400">+Rs. ${fmt(o.profit||0)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDashEventsSummary() {
+      const container = document.getElementById('dash-events-summary');
+      const events = appData.events || [];
+      if (events.length === 0) { container.innerHTML = '<p class="text-xs text-slate-500">No events recorded.</p>'; return; }
+      const types = { wedding:'💍', festival:'🎉', funeral:'🕊️', dane:'🙏', birthday:'🎂', corporate:'🏢', other:'📌' };
+      const summary = {};
+      events.forEach(e => { if (!summary[e.type]) summary[e.type] = { count:0, revenue:0 }; summary[e.type].count++; summary[e.type].revenue += (e.plates||0)*(e.pricePerPlate||0); });
+      container.innerHTML = Object.entries(summary).map(([type, data]) => `
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-300">${types[type]||'📌'} ${type.charAt(0).toUpperCase()+type.slice(1)}</span>
+          <div class="text-right">
+            <span class="text-xs font-bold text-pink-300">${data.count} events</span>
+            <span class="text-[10px] text-slate-400 ml-2">Rs. ${fmt(data.revenue)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EVENTS ====================
+    function filterEvents(type, evt) {
+      currentEventFilter = type;
+      document.querySelectorAll('.evt-filter').forEach(b => { b.classList.remove('bg-indigo-600','text-white'); b.classList.add('bg-slate-800','text-slate-400'); });
+      if (evt && evt.currentTarget) { evt.currentTarget.classList.add('bg-indigo-600','text-white'); evt.currentTarget.classList.remove('bg-slate-800','text-slate-400'); }
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const events = (appData.events||[]).filter(e => currentEventFilter === 'all' || e.type === currentEventFilter);
+      const allEvents = appData.events||[];
+      const totalPlates = allEvents.reduce((s,e) => s+(e.plates||0), 0);
+      const totalRev = allEvents.reduce((s,e) => s+(e.plates||0)*(e.pricePerPlate||0), 0);
+      const totalCostAll = allEvents.reduce((s,e) => s+(e.plates||0)*(e.costPerPlate||0), 0);
+      const totalProfit = totalRev - totalCostAll;
+      setText('evt-total-count', allEvents.length);
+      setText('evt-total-plates', totalPlates.toLocaleString());
+      setText('evt-total-revenue', 'Rs. ' + fmt(totalRev));
+      setText('evt-total-profit', 'Rs. ' + fmt(totalProfit));
+
+      const grid = document.getElementById('events-grid');
+      if (events.length === 0) { grid.innerHTML = '<p class="text-xs text-slate-500 col-span-full text-center py-8">No events found.</p>'; return; }
+
+      const typeIcons = { wedding:'💍', festival:'🎉', funeral:'🕊️', dane:'🙏', birthday:'🎂', corporate:'🏢', other:'📌' };
+      const typeBg = { wedding:'from-pink-900 to-rose-900 border-pink-700/30', festival:'from-purple-900 to-indigo-900 border-purple-700/30', funeral:'from-slate-800 to-gray-900 border-slate-700/30', dane:'from-orange-900 to-amber-900 border-orange-700/30', birthday:'from-yellow-900 to-amber-900 border-yellow-700/30', corporate:'from-blue-900 to-indigo-900 border-blue-700/30', other:'from-slate-800 to-slate-900 border-slate-700/30' };
+      const payBadge = { pending:'bg-amber-500/20 text-amber-300', advance:'bg-blue-500/20 text-blue-300', paid:'bg-emerald-500/20 text-emerald-300' };
+
+      grid.innerHTML = events.map(e => {
+        const revenue = (e.plates||0)*(e.pricePerPlate||0);
+        const cost = (e.plates||0)*(e.costPerPlate||0);
+        const profit = revenue - cost;
+        const margin = revenue > 0 ? ((profit/revenue)*100).toFixed(0) : 0;
+        const bg = typeBg[e.type] || typeBg.other;
+        const icon = typeIcons[e.type]||'📌';
+        const imgHtml = e.image ? `<img src="${e.image}" class="w-full h-28 object-cover" alt="${e.name}">` : `<div class="w-full h-20 bg-slate-800/60 flex items-center justify-center text-5xl">${icon}</div>`;
+        return `<div class="bg-gradient-to-br ${bg} border rounded-2xl overflow-hidden shadow-xl flex flex-col">
+          <div class="relative">${imgHtml}
+            <span class="absolute top-2 left-2 text-[9px] font-bold uppercase px-2 py-0.5 rounded-md bg-white/10 backdrop-blur-sm text-white">${icon} ${e.type}</span>
+            <span class="absolute top-2 right-2 text-[9px] font-bold uppercase px-2 py-0.5 rounded-md ${payBadge[e.paymentStatus]||payBadge.pending}">${e.paymentStatus||'pending'}</span>
+          </div>
+          <div class="p-4 flex flex-col flex-1">
+            <h3 class="font-bold text-sm text-white mb-0.5">${e.name}</h3>
+            <p class="text-[10px] text-slate-400 mb-2">${e.venue||''} &bull; ${e.date||''}</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3 text-center">
+              <div class="bg-white/5 rounded-lg p-1.5"><p class="text-[9px] text-slate-400">Plates</p><p class="text-xs font-black text-white">${(e.plates||0).toLocaleString()}</p></div>
+              <div class="bg-white/5 rounded-lg p-1.5"><p class="text-[9px] text-slate-400">Revenue</p><p class="text-xs font-black text-indigo-300">Rs.${fmt(revenue)}</p></div>
+              <div class="bg-white/5 rounded-lg p-1.5"><p class="text-[9px] text-slate-400">Profit</p><p class="text-xs font-black text-emerald-300">Rs.${fmt(profit)}</p></div>
+            </div>
+            <div class="admin-only flex items-center justify-between text-[10px] bg-white/5 rounded-lg p-2 mb-2">
+              <span class="text-slate-400">Cost/plate: <span class="text-amber-300 font-bold">Rs.${e.costPerPlate||0}</span></span>
+              <span class="text-slate-400">Price/plate: <span class="text-indigo-300 font-bold">Rs.${e.pricePerPlate||0}</span></span>
+              <span class="text-emerald-300 font-bold">${margin}%</span>
+            </div>
+            ${e.notes ? `<p class="text-[10px] text-slate-400 italic mb-2">${e.notes}</p>` : ''}
+            <div class="flex gap-2 mt-auto">
+              <button onclick="editEvent('${e.id}')" class="flex-1 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-1.5 rounded-lg transition flex items-center justify-center gap-1"><i class="fa-solid fa-pen text-[10px]"></i> Edit</button>
+              <button onclick="deleteEvent('${e.id}')" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs font-semibold py-1.5 px-3 rounded-lg transition"><i class="fa-solid fa-trash text-[10px]"></i></button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openEventModal() {
+      document.getElementById('event-id').value = '';
+      document.getElementById('event-image-data').value = '';
+      document.getElementById('event-image-preview').innerHTML = '<i class="fa-solid fa-champagne-glasses text-slate-600"></i>';
+      document.getElementById('event-form').reset();
+      document.getElementById('event-profit-preview').classList.add('hidden');
+      document.getElementById('event-date').value = new Date().toISOString().slice(0,10);
+      document.getElementById('modal-event-title').innerText = 'Add Event Order';
+      document.getElementById('modal-event').classList.remove('hidden');
+    }
+    function closeEventModal() { document.getElementById('modal-event').classList.add('hidden'); }
+
+    function handleEventPhotoUpload(evt) {
+      const file = evt.target.files[0];
+      if (file) compressImageFile(file, 600, 400, 0.8, base64 => {
+        document.getElementById('event-image-data').value = base64;
+        document.getElementById('event-image-preview').innerHTML = `<img src="${base64}" class="w-full h-full object-cover">`;
+      });
+    }
+
+    function calcEventProfit() {
+      const plates = parseInt(document.getElementById('event-plates').value) || 0;
+      const cost = parseFloat(document.getElementById('event-cost-per-plate').value) || 0;
+      const price = parseFloat(document.getElementById('event-price-per-plate').value) || 0;
+      const preview = document.getElementById('event-profit-preview');
+      if (plates > 0 && price > 0) {
+        preview.classList.remove('hidden');
+        setText('ev-prev-revenue', 'Rs. ' + fmt(plates*price));
+        setText('ev-prev-cost', 'Rs. ' + fmt(plates*cost));
+        setText('ev-prev-profit', 'Rs. ' + fmt(plates*(price-cost)));
+      } else { preview.classList.add('hidden'); }
+    }
+
+    function saveEventOrder(e) {
+      e.preventDefault();
+      const id = document.getElementById('event-id').value;
+      const obj = {
+        id: id || 'evt_' + Date.now(),
+        type: document.getElementById('event-type').value,
+        date: document.getElementById('event-date').value,
+        name: document.getElementById('event-name').value,
+        venue: document.getElementById('event-venue').value,
+        plates: parseInt(document.getElementById('event-plates').value) || 0,
+        costPerPlate: parseFloat(document.getElementById('event-cost-per-plate').value) || 0,
+        pricePerPlate: parseFloat(document.getElementById('event-price-per-plate').value) || 0,
+        notes: document.getElementById('event-notes').value,
+        paymentStatus: document.getElementById('event-payment-status').value,
+        image: document.getElementById('event-image-data').value,
+        createdAt: id ? undefined : Date.now()
+      };
+      if (id) {
+        const idx = appData.events.findIndex(ev => ev.id === id);
+        if (idx >= 0) appData.events[idx] = { ...appData.events[idx], ...obj };
+      } else {
+        appData.events.unshift(obj);
+      }
+      saveStorage();
+      closeEventModal();
+      renderEvents();
+      renderDashboard();
+    }
+
+    function editEvent(id) {
+      const e = appData.events.find(ev => ev.id === id);
+      if (!e) return;
+      document.getElementById('event-id').value = e.id;
+      document.getElementById('event-type').value = e.type;
+      document.getElementById('event-date').value = e.date;
+      document.getElementById('event-name').value = e.name;
+      document.getElementById('event-venue').value = e.venue||'';
+      document.getElementById('event-plates').value = e.plates;
+      document.getElementById('event-cost-per-plate').value = e.costPerPlate;
+      document.getElementById('event-price-per-plate').value = e.pricePerPlate;
+      document.getElementById('event-notes').value = e.notes||'';
+      document.getElementById('event-payment-status').value = e.paymentStatus||'pending';
+      document.getElementById('event-image-data').value = e.image||'';
+      if (e.image) document.getElementById('event-image-preview').innerHTML = `<img src="${e.image}" class="w-full h-full object-cover">`;
+      else document.getElementById('event-image-preview').innerHTML = '<i class="fa-solid fa-champagne-glasses text-slate-600"></i>';
+      document.getElementById('modal-event-title').innerText = 'Edit Event Order';
+      document.getElementById('modal-event').classList.remove('hidden');
+      calcEventProfit();
+    }
+
+    function deleteEvent(id) {
+      if (confirm('Delete this event order?')) {
+        appData.events = appData.events.filter(e => e.id !== id);
+        saveStorage();
+        renderEvents();
+        renderDashboard();
+      }
+    }
+
+    // ==================== POS ITEMS ====================
+    function filterCategory(cat, evt) {
+      currentCategoryFilter = cat;
+      document.querySelectorAll(".cat-filter").forEach(b => { b.classList.remove("bg-indigo-600","text-white"); b.classList.add("bg-slate-800","text-slate-400"); });
+      if (evt && evt.currentTarget) { evt.currentTarget.classList.add("bg-indigo-600","text-white"); evt.currentTarget.classList.remove("bg-slate-800","text-slate-400"); }
+      renderPOSItems();
+    }
+
+    function renderPOSItems() {
+      const grid = document.getElementById("pos-items-grid");
+      const search = (document.getElementById("pos-search").value || "").toLowerCase();
+      grid.innerHTML = "";
+      let combined = [];
+      if (currentCategoryFilter === 'all' || currentCategoryFilter === 'buffet') appData.buffets.forEach(b => combined.push({ ...b, type: 'buffet' }));
+      if (currentCategoryFilter === 'all' || currentCategoryFilter === 'item') appData.items.forEach(i => combined.push({ ...i, type: 'item' }));
+      const filtered = combined.filter(x => x.name.toLowerCase().includes(search));
+      if (filtered.length === 0) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-xs text-slate-500">No items found.</div>`; return; }
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-950 border border-slate-800 hover:border-indigo-500/60 rounded-2xl flex flex-col justify-between overflow-hidden transition cursor-pointer group shadow-md";
+        const isBuffet = item.type === 'buffet';
+        const cost = parseFloat(item.costPrice || 0);
+        const sell = parseFloat(item.price || 0);
+        const profit = Math.max(0, sell - cost);
+        const imageHtml = item.image
+          ? `<img src="${item.image}" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300" alt="${item.name}">`
+          : `<div class="w-full h-20 bg-slate-900 flex items-center justify-center text-slate-600"><i class="${isBuffet ? 'fa-solid fa-utensils' : 'fa-solid fa-bowl-food'} text-3xl"></i></div>`;
+        card.innerHTML = `
+          <div>
+            <div class="relative overflow-hidden">
+              ${imageHtml}
+              <span class="absolute top-2 left-2 text-[9px] font-bold uppercase px-2 py-0.5 rounded-md backdrop-blur-md ${isBuffet ? 'bg-amber-500/80 text-white' : 'bg-indigo-600/80 text-white'}">${isBuffet ? 'Buffet' : item.category}</span>
+              <button onclick="event.stopPropagation(); editPriceDirectly('${item.id}', '${item.type}')" class="absolute top-2 right-2 bg-slate-900/80 hover:bg-indigo-600 text-slate-300 hover:text-white w-6 h-6 rounded-lg flex items-center justify-center text-[10px] shadow transition" title="Quick Edit Price"><i class="fa-solid fa-pen"></i></button>
+            </div>
+            <div class="p-3">
+              <h4 class="font-bold text-xs text-white group-hover:text-indigo-300 transition truncate">${item.name}</h4>
+              ${isBuffet ? `<p class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">${(item.items || []).join(', ')}</p>` : ''}
+              ${isAdmin ? `<div class="flex items-center gap-2 mt-1 text-[9px]"><span class="text-slate-400">Cost: Rs.${cost.toFixed(0)}</span><span class="text-emerald-400 font-bold">+Rs.${profit.toFixed(0)}</span></div>` : ''}
+            </div>
+          </div>
+          <div class="px-3 pb-3 flex items-center justify-between border-t border-slate-800/40 pt-2">
+            <span class="font-bold text-xs text-indigo-400">Rs. ${sell.toFixed(2)}</span>
+            <button onclick="event.stopPropagation(); addToCart('${item.id}', '${item.type}')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-md shadow-indigo-600/20"><i class="fa-solid fa-plus text-[10px]"></i> Add</button>
+          </div>`;
+        card.onclick = () => addToCart(item.id, item.type);
+        grid.appendChild(card);
+      });
+    }
+
+    function editPriceDirectly(id, type) {
+      const newPrice = prompt("Enter new selling price (Rs.):");
+      if (newPrice !== null && !isNaN(newPrice) && parseFloat(newPrice) >= 0) {
+        if (type === 'buffet') { const pkg = appData.buffets.find(b => b.id === id); if (pkg) pkg.price = parseFloat(newPrice); }
+        else { const itm = appData.items.find(i => i.id === id); if (itm) itm.price = parseFloat(newPrice); }
+        saveStorage(); renderAll();
+      }
+    }
+
+    function addToCart(id, type) {
+      let itemObj = type === 'buffet' ? appData.buffets.find(b => b.id === id) : appData.items.find(i => i.id === id);
+      if (!itemObj) return;
+      const existing = appData.cart.find(c => c.id === id && c.type === type);
+      if (existing) { existing.qty += 1; }
+      else { appData.cart.push({ id: itemObj.id, name: itemObj.name, costPrice: parseFloat(itemObj.costPrice || 0), price: parseFloat(itemObj.price), qty: 1, type }); }
+      renderCart();
+    }
+    function updateCartQty(index, change) { appData.cart[index].qty += change; if (appData.cart[index].qty <= 0) appData.cart.splice(index, 1); renderCart(); }
+    function removeCartItem(index) { appData.cart.splice(index, 1); renderCart(); }
+    function clearCart() { appData.cart = []; renderCart(); }
+
+    function renderCart() {
+      const tbody = document.getElementById("cart-table-body");
+      tbody.innerHTML = "";
+      if (appData.cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">No items in order yet.</td></tr>`;
+      } else {
+        appData.cart.forEach((item, index) => {
+          const total = item.price * item.qty;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2"><p class="font-medium text-white truncate max-w-[100px]">${item.name}</p></td>
+            <td class="py-2 text-center"><div class="flex items-center justify-center gap-1"><button onclick="updateCartQty(${index}, -1)" class="w-5 h-5 bg-slate-800 rounded flex items-center justify-center text-xs hover:bg-slate-700">-</button><span class="w-4 text-center font-bold text-slate-200">${item.qty}</span><button onclick="updateCartQty(${index}, 1)" class="w-5 h-5 bg-slate-800 rounded flex items-center justify-center text-xs hover:bg-slate-700">+</button></div></td>
+            <td class="py-2 text-right">Rs. ${item.price.toFixed(2)}</td>
+            <td class="py-2 text-right font-bold text-white">Rs. ${total.toFixed(2)}</td>
+            <td class="py-2 text-center"><button onclick="removeCartItem(${index})" class="text-red-400 hover:text-red-300 px-1"><i class="fa-solid fa-trash-can"></i></button></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      const subtotal = appData.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const totalCost = appData.cart.reduce((sum, item) => sum + ((item.costPrice || 0) * item.qty), 0);
+      const discount = parseFloat(document.getElementById("cart-discount").value) || 0;
+      const netTotal = Math.max(0, subtotal - discount);
+      const estimatedProfit = Math.max(0, netTotal - totalCost);
+      setText('cart-subtotal', `Rs. ${subtotal.toFixed(2)}`);
+      setText('cart-total', `Rs. ${netTotal.toFixed(2)}`);
+      const costEl = document.getElementById("cart-cost"); if (costEl) costEl.innerText = `Rs. ${totalCost.toFixed(2)}`;
+      const profEl = document.getElementById("cart-profit"); if (profEl) profEl.innerText = `Rs. ${estimatedProfit.toFixed(2)}`;
+    }
+
+    function toggleTableInput() {
+      const type = document.getElementById("order-type").value;
+      const tableInput = document.getElementById("order-table");
+      if (type === 'Dine-In') tableInput.placeholder = "Table # (e.g. T-04)";
+      else if (type === 'Room-Service') tableInput.placeholder = "Room # (e.g. 204)";
+      else tableInput.placeholder = "Ref / Token #";
+    }
+
+    // ==================== CHECKOUT ====================
+    function processCheckout(sendSMS) {
+      if (appData.cart.length === 0) { alert("Cart is empty!"); return; }
+      const phone = document.getElementById("cust-phone").value.trim();
+      const name = document.getElementById("cust-name").value.trim() || "Guest Customer";
+      const orderType = document.getElementById("order-type").value;
+      const orderTable = document.getElementById("order-table").value.trim();
+      if (sendSMS && !phone) { alert("Please enter customer mobile number for SMS!"); return; }
+      const subtotal = appData.cart.reduce((s,i) => s + (i.price * i.qty), 0);
+      const totalCost = appData.cart.reduce((s,i) => s + ((i.costPrice||0) * i.qty), 0);
+      const discount = parseFloat(document.getElementById("cart-discount").value) || 0;
+      const netTotal = Math.max(0, subtotal - discount);
+      const orderProfit = Math.max(0, netTotal - totalCost);
+      const billId = "BILL-" + Math.floor(100000 + Math.random() * 900000);
+      const dateStr = new Date().toLocaleString();
+      appData.cart.forEach(cartItem => {
+        if (cartItem.type === 'item') { const inv = appData.items.find(i => i.id === cartItem.id); if (inv && inv.stock) inv.stock = Math.max(0, inv.stock - cartItem.qty); }
+      });
+      const newOrder = { billId, date: dateStr, timestamp: Date.now(), orderType, orderTable, cashier: currentUser ? currentUser.username : 'admin', customerName: name, phone, items: [...appData.cart], subtotal, discount, total: netTotal, cost: totalCost, profit: orderProfit, smsSent: sendSMS };
+      appData.orders.unshift(newOrder);
+      saveStorage();
+      if (sendSMS && phone) triggerMobileSMSGateway(phone, netTotal, billId);
+      printThermalReceipt(newOrder);
+      clearCart();
+      document.getElementById("cust-phone").value = "";
+      document.getElementById("cust-name").value = "";
+      document.getElementById("order-table").value = "";
+      document.getElementById("cart-discount").value = "0";
+      alert(`✅ Payment Successful!\nBill #${billId}\nProfit: Rs. ${orderProfit.toFixed(2)}`);
+      renderAll();
+    }
+
+    function triggerMobileSMSGateway(phone, amount, billId) {
+      const msg = appData.smsConfig.template.replace("{HOTEL_NAME}", appData.hotel.name).replace("{AMOUNT}", amount.toFixed(2)).replace("{BILL_ID}", billId);
+      fetch(appData.smsConfig.apiEndpoint, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ to:phone, message:msg, simSlot:1 }) }).catch(() => {});
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        if (confirm("Send SMS via Phone SIM?")) window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+      }
+    }
+
+    function printThermalReceipt(order) {
+      document.body.classList.remove("print-report");
+      document.body.classList.add("print-receipt");
+      setText('receipt-hotel-name', appData.hotel.name);
+      setText('receipt-hotel-address', appData.hotel.address);
+      setText('receipt-hotel-phone', "Tel: " + appData.hotel.phone);
+      setText('receipt-bill-id', order.billId);
+      setText('receipt-date', order.date);
+      setText('receipt-type', order.orderType || 'Dine-In');
+      setText('receipt-table-info', order.orderTable ? `(${order.orderTable})` : '');
+      setText('receipt-cashier', order.cashier);
+      setText('receipt-phone', order.phone || 'N/A');
+      const tbody = document.getElementById("receipt-items-body");
+      tbody.innerHTML = "";
+      order.items.forEach(i => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td style="padding:3px 0;">${i.name}</td><td style="padding:3px 0;text-align:center;">${i.qty}</td><td style="padding:3px 0;text-align:right;">${i.price.toFixed(2)}</td><td style="padding:3px 0;text-align:right;">${(i.price*i.qty).toFixed(2)}</td>`;
+        tbody.appendChild(tr);
+      });
+      setText('receipt-subtotal', order.subtotal.toFixed(2));
+      setText('receipt-discount', order.discount.toFixed(2));
+      setText('receipt-total', order.total.toFixed(2));
+      window.print();
+    }
+
+    // ==================== A4 REPORT ====================
+    function printA4Report() {
+      if (appData.orders.length === 0) { alert("No sales orders to report!"); return; }
+      document.body.classList.remove("print-receipt");
+      document.body.classList.add("print-report");
+      setText('a4-hotel-name', appData.hotel.name);
+      setText('a4-hotel-address', appData.hotel.address);
+      setText('a4-hotel-phone', "Tel: " + appData.hotel.phone);
+      setText('a4-report-date', new Date().toLocaleString());
+      const mode = document.getElementById("report-date-filter").value;
+      let filterText = "All Time";
+      if (mode==='today') filterText="Today (" + new Date().toLocaleDateString() + ")";
+      if (mode==='month') filterText="This Month (" + new Date().toLocaleString('default',{month:'long',year:'numeric'}) + ")";
+      setText('a4-report-period', filterText);
+      if (appData.hotel.logo) { const logo = document.getElementById("a4-report-logo"); logo.src = appData.hotel.logo; logo.style.display = "block"; }
+      const orders = getFilteredOrders(); const expenses = getFilteredExpenses();
+      const totalRevenue = orders.reduce((s,o) => s+o.total, 0);
+      const totalCost = orders.reduce((s,o) => s+(o.cost||0), 0);
+      const totalExpenses = expenses.reduce((s,e) => s+(e.amount||0), 0);
+      const netProfit = totalRevenue - totalCost - totalExpenses;
+      const margin = totalRevenue > 0 ? ((netProfit/totalRevenue)*100).toFixed(1) : 0;
+      setText('a4-total-revenue', `Rs. ${totalRevenue.toFixed(2)}`);
+      setText('a4-total-cogs', `Rs. ${totalCost.toFixed(2)}`);
+      setText('a4-total-expenses', `Rs. ${totalExpenses.toFixed(2)}`);
+      setText('a4-net-profit', `Rs. ${netProfit.toFixed(2)}`);
+      setText('a4-margin-rate', `Margin: ${margin}%`);
+      const tbody = document.getElementById("a4-report-rows");
+      tbody.innerHTML = "";
+      orders.forEach(o => {
+        const tr = document.createElement("tr");
+        tr.style.borderBottom = "1px solid #e2e8f0";
+        tr.innerHTML = `<td style="padding:5px 6px;font-weight:bold;font-family:monospace;">${o.billId}</td><td style="padding:5px 6px;">${o.date}</td><td style="padding:5px 6px;">${o.orderType||'Dine-In'}</td><td style="padding:5px 6px;text-transform:capitalize;">${o.cashier}</td><td style="padding:5px 6px;text-align:right;">Rs. ${o.total.toFixed(2)}</td><td style="padding:5px 6px;text-align:right;color:#b45309;">Rs. ${(o.cost||0).toFixed(2)}</td><td style="padding:5px 6px;text-align:right;font-weight:bold;color:#059669;">Rs. ${(o.profit||0).toFixed(2)}</td>`;
+        tbody.appendChild(tr);
+      });
+      window.print();
+    }
+
+    function getFilteredOrders() {
+      const mode = document.getElementById("report-date-filter")?.value || 'all';
+      const now = new Date();
+      if (mode === 'today') { const ts = now.toLocaleDateString(); return appData.orders.filter(o => new Date(o.timestamp||o.date).toLocaleDateString() === ts); }
+      if (mode === 'month') { const m = now.getMonth(); const y = now.getFullYear(); return appData.orders.filter(o => { const d = new Date(o.timestamp||o.date); return d.getMonth()===m && d.getFullYear()===y; }); }
+      return appData.orders;
+    }
+    function getFilteredExpenses() {
+      const mode = document.getElementById("report-date-filter")?.value || 'all';
+      if (mode === 'today') { const ts = new Date().toLocaleDateString(); return (appData.expenses||[]).filter(e => e.date===ts); }
+      return appData.expenses || [];
+    }
+
+    // ==================== BUFFETS ====================
+    function renderBuffets() {
+      const container = document.getElementById("buffet-packages-list");
+      container.innerHTML = "";
+      if (appData.buffets.length === 0) { container.innerHTML = '<p class="text-xs text-slate-500 col-span-full py-8 text-center">No buffet packages. Create one!</p>'; return; }
+      appData.buffets.forEach(pkg => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg";
+        const cost = parseFloat(pkg.costPrice||0); const sell = parseFloat(pkg.price||0); const profit = Math.max(0,sell-cost);
+        const imgHtml = pkg.image ? `<img src="${pkg.image}" class="w-full h-36 object-cover" alt="${pkg.name}">` : `<div class="w-full h-24 bg-slate-900 flex items-center justify-center text-slate-700"><i class="fa-solid fa-utensils text-3xl"></i></div>`;
+        card.innerHTML = `
+          <div>${imgHtml}
+            <div class="p-4">
+              <div class="flex justify-between items-start"><h3 class="font-bold text-white text-sm">${pkg.name}</h3><span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg">Rs. ${sell.toFixed(2)}</span></div>
+              <div class="admin-only flex items-center justify-between bg-slate-900 border border-slate-800 rounded-lg p-2 mt-2 text-xs">
+                <div><span class="text-[9px] text-slate-400 uppercase font-semibold block">Cost/Head</span><span class="text-amber-400 font-bold">Rs. ${cost.toFixed(2)}</span></div>
+                <div class="text-right"><span class="text-[9px] text-slate-400 uppercase font-semibold block">Profit/Head</span><span class="text-emerald-400 font-bold">Rs. ${profit.toFixed(2)}</span></div>
+              </div>
+              <div class="mt-3 space-y-1"><p class="text-[11px] font-semibold text-slate-400">Included Items:</p><div class="flex flex-wrap gap-1">${(pkg.items||[]).map(i => `<span class="bg-slate-900 border border-slate-800 text-[10px] text-slate-300 px-2 py-0.5 rounded-md">${i}</span>`).join('')}</div></div>
+            </div>
+          </div>
+          <div class="p-4 flex justify-end gap-3 border-t border-slate-800/80">
+            <button onclick="editBuffet('${pkg.id}')" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+            <button onclick="deleteBuffet('${pkg.id}')" class="text-xs font-semibold text-red-400 hover:text-red-300 flex items-center gap-1"><i class="fa-solid fa-trash"></i> Delete</button>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function openBuffetModal() { document.getElementById("buffet-id").value=""; document.getElementById("buffet-image-data").value=""; document.getElementById("buffet-image-preview").innerHTML='<i class="fa-solid fa-utensils text-slate-600"></i>'; document.getElementById("buffet-form").reset(); document.getElementById("modal-buffet-title").innerText="Create Buffet Package"; document.getElementById("modal-buffet").classList.remove("hidden"); }
+    function closeBuffetModal() { document.getElementById("modal-buffet").classList.add("hidden"); }
+    function handleBuffetPhotoUpload(e) { const file = e.target.files[0]; if (file) compressImageFile(file, 400, 300, 0.75, base64 => { document.getElementById("buffet-image-data").value=base64; document.getElementById("buffet-image-preview").innerHTML=`<img src="${base64}" class="w-full h-full object-cover">`; }); }
+    function saveBuffetPackage(e) {
+      e.preventDefault();
+      const id = document.getElementById("buffet-id").value;
+      const name = document.getElementById("buffet-name").value;
+      const costPrice = parseFloat(document.getElementById("buffet-cost").value)||0;
+      const price = parseFloat(document.getElementById("buffet-price").value)||0;
+      const items = document.getElementById("buffet-items-text").value.split(',').map(s=>s.trim()).filter(s=>s.length>0);
+      const image = document.getElementById("buffet-image-data").value;
+      if (id) { const ex = appData.buffets.find(b=>b.id===id); if(ex){ex.name=name;ex.costPrice=costPrice;ex.price=price;ex.items=items;if(image)ex.image=image;} }
+      else { appData.buffets.push({ id:"b_"+Date.now(), name, costPrice, price, items, image }); }
+      saveStorage(); closeBuffetModal(); renderAll();
+    }
+    function editBuffet(id) {
+      const pkg = appData.buffets.find(b=>b.id===id); if(!pkg)return;
+      document.getElementById("buffet-id").value=pkg.id; document.getElementById("buffet-name").value=pkg.name;
+      document.getElementById("buffet-cost").value=pkg.costPrice||0; document.getElementById("buffet-price").value=pkg.price;
+      document.getElementById("buffet-items-text").value=(pkg.items||[]).join(', ');
+      document.getElementById("buffet-image-data").value=pkg.image||"";
+      if(pkg.image) document.getElementById("buffet-image-preview").innerHTML=`<img src="${pkg.image}" class="w-full h-full object-cover">`;
+      else document.getElementById("buffet-image-preview").innerHTML='<i class="fa-solid fa-utensils text-slate-600"></i>';
+      document.getElementById("modal-buffet-title").innerText="Edit Buffet Package"; document.getElementById("modal-buffet").classList.remove("hidden");
+    }
+    function deleteBuffet(id) { if(confirm("Delete this buffet package?")){ appData.buffets=appData.buffets.filter(b=>b.id!==id); saveStorage(); renderAll(); } }
+
+    // ==================== MENU ITEMS ====================
+    function renderItemsTable() {
+      const tbody = document.getElementById("items-table-body");
+      tbody.innerHTML = "";
+      if (appData.items.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500 text-xs">No menu items added yet.</td></tr>'; return; }
+      appData.items.forEach(itm => {
+        const cost = parseFloat(itm.costPrice||0); const sell = parseFloat(itm.price||0);
+        const profit = Math.max(0,sell-cost); const margin = sell>0?((profit/sell)*100).toFixed(0):0;
+        const photoHtml = itm.image ? `<img src="${itm.image}" class="w-10 h-10 rounded-lg object-cover mx-auto shadow" alt="${itm.name}">` : `<div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 mx-auto"><i class="fa-solid fa-bowl-food text-xs"></i></div>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 text-center">${photoHtml}</td>
+          <td class="p-3 font-medium text-white">${itm.name}</td>
+          <td class="p-3"><span class="bg-slate-900 border border-slate-800 text-[10px] px-2 py-0.5 rounded text-slate-300">${itm.category}</span></td>
+          <td class="p-3 text-right font-medium text-amber-400">Rs. ${cost.toFixed(2)}</td>
+          <td class="p-3 text-right font-bold text-indigo-400">Rs. ${sell.toFixed(2)}</td>
+          <td class="p-3 text-right font-bold text-emerald-400">Rs. ${profit.toFixed(2)} <span class="text-[9px] text-slate-400">(${margin}%)</span></td>
+          <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${(itm.stock||0)<10?'bg-red-500/20 text-red-400':'bg-slate-800 text-slate-300'}">${itm.stock||0}</span></td>
+          <td class="p-3 text-center space-x-2">
+            <button onclick="editItem('${itm.id}')" class="text-indigo-400 hover:text-indigo-300 p-1"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteItem('${itm.id}')" class="text-red-400 hover:text-red-300 p-1"><i class="fa-solid fa-trash"></i></button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    function openItemModal() { document.getElementById("item-id").value=""; document.getElementById("item-image-data").value=""; document.getElementById("item-image-preview").innerHTML='<i class="fa-solid fa-bowl-food text-slate-600"></i>'; document.getElementById("item-form").reset(); document.getElementById("modal-item-title").innerText="Add Menu Item"; document.getElementById("modal-item").classList.remove("hidden"); }
+    function closeItemModal() { document.getElementById("modal-item").classList.add("hidden"); }
+    function handleItemPhotoUpload(e) { const file = e.target.files[0]; if(file) compressImageFile(file,400,300,0.75,base64=>{document.getElementById("item-image-data").value=base64;document.getElementById("item-image-preview").innerHTML=`<img src="${base64}" class="w-full h-full object-cover">`;}); }
+    function saveMenuItem(e) {
+      e.preventDefault();
+      const id = document.getElementById("item-id").value;
+      const name = document.getElementById("item-name").value;
+      const costPrice = parseFloat(document.getElementById("item-cost").value)||0;
+      const price = parseFloat(document.getElementById("item-price").value)||0;
+      const cat = document.getElementById("item-category").value;
+      const stock = parseInt(document.getElementById("item-stock").value)||0;
+      const image = document.getElementById("item-image-data").value;
+      if(id){ const ex=appData.items.find(i=>i.id===id); if(ex){ex.name=name;ex.costPrice=costPrice;ex.price=price;ex.category=cat;ex.stock=stock;if(image)ex.image=image;} }
+      else { appData.items.push({ id:"i_"+Date.now(), name, costPrice, price, category:cat, stock, image }); }
+      saveStorage(); closeItemModal(); renderAll();
+    }
+    function editItem(id) {
+      const itm = appData.items.find(i=>i.id===id); if(!itm)return;
+      document.getElementById("item-id").value=itm.id; document.getElementById("item-name").value=itm.name;
+      document.getElementById("item-cost").value=itm.costPrice||0; document.getElementById("item-price").value=itm.price;
+      document.getElementById("item-category").value=itm.category; document.getElementById("item-stock").value=itm.stock||0;
+      document.getElementById("item-image-data").value=itm.image||"";
+      if(itm.image) document.getElementById("item-image-preview").innerHTML=`<img src="${itm.image}" class="w-full h-full object-cover">`;
+      else document.getElementById("item-image-preview").innerHTML='<i class="fa-solid fa-bowl-food text-slate-600"></i>';
+      document.getElementById("modal-item-title").innerText="Edit Menu Item"; document.getElementById("modal-item").classList.remove("hidden");
+    }
+    function deleteItem(id) { if(confirm("Delete this menu item?")){ appData.items=appData.items.filter(i=>i.id!==id); saveStorage(); renderAll(); } }
+
+    // ==================== EXPENSES ====================
+    function openExpenseModal() { document.getElementById("expense-form").reset(); document.getElementById("modal-expense").classList.remove("hidden"); }
+    function closeExpenseModal() { document.getElementById("modal-expense").classList.add("hidden"); }
+    function saveExpense(e) {
+      e.preventDefault();
+      const category = document.getElementById("expense-category").value;
+      const amount = parseFloat(document.getElementById("expense-amount").value)||0;
+      const note = document.getElementById("expense-note").value.trim();
+      appData.expenses.unshift({ id:"exp_"+Date.now(), date:new Date().toLocaleDateString(), timestamp:Date.now(), category, amount, note });
+      saveStorage(); closeExpenseModal(); renderAll();
+    }
+    function deleteExpense(id) { if(confirm("Delete this expense?")){ appData.expenses=appData.expenses.filter(e=>e.id!==id); saveStorage(); renderAll(); } }
+    function renderExpenses() {
+      const tbody = document.getElementById("expenses-table-body"); if(!tbody)return;
+      tbody.innerHTML = "";
+      const totalExp = (appData.expenses||[]).reduce((s,e)=>s+e.amount,0);
+      const kitchenExp = (appData.expenses||[]).filter(e=>e.category==='Kitchen'||e.category==='Gas').reduce((s,e)=>s+e.amount,0);
+      const utilExp = (appData.expenses||[]).filter(e=>e.category==='Utilities'||e.category==='Wages').reduce((s,e)=>s+e.amount,0);
+      setText('expense-total-amount', `Rs. ${totalExp.toFixed(2)}`);
+      setText('expense-kitchen-amount', `Rs. ${kitchenExp.toFixed(2)}`);
+      setText('expense-utilities-amount', `Rs. ${utilExp.toFixed(2)}`);
+      if(appData.expenses.length===0){tbody.innerHTML='<tr><td colspan="5" class="p-6 text-center text-slate-500 text-xs">No expenses recorded.</td></tr>';return;}
+      appData.expenses.forEach(e=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td class="p-3 text-slate-400">${e.date}</td><td class="p-3"><span class="bg-slate-900 border border-slate-800 text-[10px] px-2 py-0.5 rounded text-amber-300 font-semibold">${e.category}</span></td><td class="p-3 text-slate-200 font-medium">${e.note}</td><td class="p-3 text-right font-bold text-red-400">Rs. ${parseFloat(e.amount).toFixed(2)}</td><td class="p-3 text-center"><button onclick="deleteExpense('${e.id}')" class="text-red-400 hover:text-red-300"><i class="fa-solid fa-trash"></i></button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== REPORTS ====================
+    function renderReports() {
+      const filtered = getFilteredOrders();
+      const filteredExp = getFilteredExpenses();
+      const totalSales = filtered.reduce((s,o)=>s+o.total,0);
+      const totalCost = filtered.reduce((s,o)=>s+(o.cost||0),0);
+      const totalExpenses = filteredExp.reduce((s,e)=>s+(e.amount||0),0);
+      const grossProfit = Math.max(0,totalSales-totalCost);
+      const netProfit = grossProfit - totalExpenses;
+      const margin = totalSales>0?((netProfit/totalSales)*100).toFixed(1):0;
+      setText('report-total-sales', `Rs. ${totalSales.toFixed(2)}`);
+      setText('report-total-orders', `${filtered.length} Orders`);
+      setText('report-total-cost', `Rs. ${totalCost.toFixed(2)}`);
+      setText('report-total-expenses', `Rs. ${totalExpenses.toFixed(2)}`);
+      setText('report-net-profit', `Rs. ${netProfit.toFixed(2)}`);
+      setText('report-profit-margin', `Net Profit Margin: ${margin}%`);
+      const todayStr = new Date().toLocaleDateString();
+      const todayOrders = appData.orders.filter(o=>new Date(o.timestamp||o.date).toLocaleDateString()===todayStr);
+      const todayProfit = todayOrders.reduce((s,o)=>s+(o.profit||0),0);
+      const todayExp = (appData.expenses||[]).filter(e=>e.date===todayStr).reduce((s,e)=>s+e.amount,0);
+      setText('sidebar-today-profit', `Rs. ${(todayProfit-todayExp).toFixed(2)}`);
+      const tbody = document.getElementById("reports-table-body");
+      tbody.innerHTML = "";
+      if(filtered.length===0){tbody.innerHTML='<tr><td colspan="8" class="p-6 text-center text-slate-500 text-xs">No transactions for selected period.</td></tr>';return;}
+      filtered.forEach(o=>{
+        const tr=document.createElement("tr");
+        const orderMargin=o.total>0?(((o.profit||0)/o.total)*100).toFixed(0):0;
+        tr.innerHTML=`<td class="p-3 font-mono text-indigo-400 font-bold">${o.billId}</td><td class="p-3 text-slate-400">${o.date}</td><td class="p-3"><span class="bg-slate-900 border border-slate-800 text-[10px] px-2 py-0.5 rounded text-slate-300">${o.orderType||'Dine-In'}</span></td><td class="p-3 capitalize text-slate-300 font-semibold">${o.cashier}</td><td class="p-3 text-right font-bold text-white">Rs. ${o.total.toFixed(2)}</td><td class="p-3 text-right text-amber-400">Rs. ${(o.cost||0).toFixed(2)}</td><td class="p-3 text-right font-bold text-emerald-400">Rs. ${(o.profit||0).toFixed(2)}</td><td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">${orderMargin}%</span></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSVReport() {
+      const filtered = getFilteredOrders();
+      if(filtered.length===0){alert("No orders!");return;}
+      let csv = "Bill ID,Date,Type,Cashier,Phone,Revenue (Rs),Cost (Rs),Profit (Rs),SMS\n";
+      filtered.forEach(o=>{csv+=`"${o.billId}","${o.date}","${o.orderType||'Dine-In'}","${o.cashier}","${o.phone||''}","${o.total.toFixed(2)}","${(o.cost||0).toFixed(2)}","${(o.profit||0).toFixed(2)}","${o.smsSent?'YES':'NO'}"\n`;});
+      const blob = new Blob([csv],{type:"text/csv"});
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href=url; a.download=`Hotel_Sales_Report_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    }
+
+    // ==================== SETTINGS ====================
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if(file) compressImageFile(file,200,200,0.8,base64=>{appData.hotel.logo=base64;saveStorage();updateBrandingUI();});
+    }
+    function saveHotelSettings() {
+      appData.hotel.name=document.getElementById("setting-hotel-name").value;
+      appData.hotel.phone=document.getElementById("setting-hotel-phone").value;
+      appData.hotel.address=document.getElementById("setting-hotel-address").value;
+      saveStorage();updateBrandingUI();alert("✅ Hotel Branding saved!");
+    }
+    function saveSMSSettings() {
+      appData.smsConfig.apiEndpoint=document.getElementById("setting-sms-api").value;
+      appData.smsConfig.template=document.getElementById("setting-sms-template").value;
+      saveStorage();alert("✅ SMS Config saved!");
+    }
+    function saveAccountCredentials() {
+      const au=document.getElementById("setting-admin-user").value.trim();
+      const ap=document.getElementById("setting-admin-pass").value.trim();
+      const cu=document.getElementById("setting-cashier-user").value.trim();
+      const cp=document.getElementById("setting-cashier-pass").value.trim();
+      if(!au||!ap||!cu||!cp){alert("Please fill all fields!");return;}
+      const admin=appData.users.find(u=>u.role==='admin'); if(admin){admin.username=au;admin.password=ap;}
+      const cashier=appData.users.find(u=>u.role==='cashier'); if(cashier){cashier.username=cu;cashier.password=cp;}
+      saveStorage();alert("✅ Passwords updated!");
+    }
+    function clearAllOrders() {
+      if(confirm("⚠️ Clear ALL orders? This cannot be undone!")){ appData.orders=[]; saveStorage(); renderAll(); alert("All orders cleared!"); }
+    }
+    function exportAllData() {
+      const json = JSON.stringify(appData, null, 2);
+      const blob = new Blob([json],{type:"application/json"});
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href=url; a.download=`hotel_pos_backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+    }
+    function loadDemoData() {
+      if(!confirm("Load demo data? This will ADD demo orders, events & expenses."))return;
+      const today = new Date();
+      const todayStr = today.toLocaleDateString();
+      const days = Array.from({length:7},(v,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d;});
+      days.forEach((d,idx)=>{
+        const ds = d.toLocaleDateString();
+        const count = 3 + Math.floor(Math.random()*5);
+        for(let j=0;j<count;j++){
+          const item = appData.items[Math.floor(Math.random()*appData.items.length)];
+          const qty = 1+Math.floor(Math.random()*4);
+          const total = item.price*qty;
+          const cost = (item.costPrice||0)*qty;
+          appData.orders.push({ billId:'BILL-DEMO-'+Date.now()+Math.random().toString(36).slice(2,6).toUpperCase(), date:ds, timestamp:d.getTime(), orderType:['Dine-In','Takeaway','Delivery'][Math.floor(Math.random()*3)], orderTable:'T-0'+(j+1), cashier:'admin', customerName:'Demo Customer', phone:'', items:[{name:item.name,qty,price:item.price,costPrice:item.costPrice||0,type:'item'}], subtotal:total, discount:0, total, cost, profit:total-cost, smsSent:false });
+        }
+        if(idx<3) appData.expenses.push({id:'expd_'+Date.now()+idx,date:ds,timestamp:d.getTime(),category:'Kitchen',note:'Demo: Daily ingredient purchase',amount:3000+Math.floor(Math.random()*3000)});
+      });
+      const eventTypes = ['wedding','festival','funeral','dane','birthday'];
+      const names = ['Silva & Perera Wedding','Avurudu Festival Buffet','Mala Gewal Dana - Colombo','Buddhist Temple Dane Gewal','Birthday Party - Nimal','Corporate Dinner Event'];
+      names.forEach((n,i)=>{
+        appData.events.push({ id:'evt_demo_'+i, type:eventTypes[i%eventTypes.length], date:new Date(today.getFullYear(),today.getMonth(),today.getDate()+(i*3)).toISOString().slice(0,10), name:n, venue:'Colombo / Kandy', plates:100+i*50, costPerPlate:800+i*100, pricePerPlate:1500+i*200, notes:'Fried Rice, Chicken Curry, Desserts, Drinks', paymentStatus:['pending','advance','paid'][i%3], image:'' });
+      });
+      saveStorage();renderAll();alert("✅ Demo data loaded! Check Dashboard.");
+    }
+
+    function updateBrandingUI() {
+      const els = { 'sidebar-hotel-name':appData.hotel.name, 'login-hotel-name':appData.hotel.name.toUpperCase(), 'setting-hotel-name':null, 'setting-hotel-phone':null, 'setting-hotel-address':null };
+      setText('sidebar-hotel-name', appData.hotel.name);
+      const loginH = document.getElementById('login-hotel-name'); if(loginH) loginH.innerText = appData.hotel.name.toUpperCase();
+      const hn=document.getElementById("setting-hotel-name"); if(hn) hn.value=appData.hotel.name;
+      const hp=document.getElementById("setting-hotel-phone"); if(hp) hp.value=appData.hotel.phone;
+      const ha=document.getElementById("setting-hotel-address"); if(ha) ha.value=appData.hotel.address;
+      const sa=document.getElementById("setting-sms-api"); if(sa) sa.value=appData.smsConfig.apiEndpoint;
+      const st=document.getElementById("setting-sms-template"); if(st) st.value=appData.smsConfig.template;
+      const admin=appData.users.find(u=>u.role==='admin');
+      if(admin){ const au=document.getElementById("setting-admin-user"); if(au) au.value=admin.username; const ap=document.getElementById("setting-admin-pass"); if(ap) ap.value=admin.password; }
+      const cashier=appData.users.find(u=>u.role==='cashier');
+      if(cashier){ const cu=document.getElementById("setting-cashier-user"); if(cu) cu.value=cashier.username; const cp=document.getElementById("setting-cashier-pass"); if(cp) cp.value=cashier.password; }
+      if(appData.hotel.logo){
+        const logoImg=document.getElementById("sidebar-logo"); if(logoImg){logoImg.src=appData.hotel.logo;logoImg.classList.remove("hidden");}
+        const logoIcon=document.getElementById("sidebar-logo-icon"); if(logoIcon) logoIcon.classList.add("hidden");
+        const prevBox=document.getElementById("settings-logo-preview-box"); if(prevBox) prevBox.innerHTML=`<img src="${appData.hotel.logo}" class="w-full h-full object-cover">`;
+        const loginLogo=document.getElementById("login-logo-container"); if(loginLogo) loginLogo.innerHTML=`<img src="${appData.hotel.logo}" class="w-full h-full object-cover">`;
+      }
+    }
+
+    // ==================== IMAGE COMPRESSION ====================
+    function compressImageFile(file, maxWidth, maxHeight, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          let w = img.width, h = img.height;
+          if (w > h) { if(w>maxWidth){h=Math.round(h*maxWidth/w);w=maxWidth;} } else { if(h>maxHeight){w=Math.round(w*maxHeight/h);h=maxHeight;} }
+          canvas.width=w; canvas.height=h;
+          canvas.getContext("2d").drawImage(img,0,0,w,h);
+          callback(canvas.toDataURL("image/jpeg",quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== HELPERS ====================
+    function setText(id, text) { const el = document.getElementById(id); if(el) el.innerText = text; }
+    function fmt(n) { return parseFloat(n||0).toLocaleString('en', {minimumFractionDigits:0, maximumFractionDigits:0}); }
+
+    function renderAll() {
+      updateBrandingUI();
+      renderPOSItems();
+      renderCart();
+      renderBuffets();
+      renderItemsTable();
+      renderExpenses();
+      renderReports();
+      renderDashboard();
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStorage();
+      updateBrandingUI();
+      // Set all tab-content display none except dashboard
+      document.querySelectorAll(".tab-content").forEach(el => el.style.display = "none");
+      const dash = document.getElementById('tab-dashboard');
+      if(dash) dash.style.display = "block";
+    });
+  </script>
+</body>
+</html>
