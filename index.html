@@ -11,22 +11,34 @@
     @media print {
       body * { visibility: hidden !important; }
       body.print-receipt #printable-receipt,
-      body.print-receipt #printable-receipt * { visibility: visible !important; }
+      body.print-receipt #printable-receipt * {
+        visibility: visible !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body.print-receipt #printable-receipt {
         display: block !important; position: absolute; left: 0; top: 0;
         width: 72mm; max-width: 74mm; margin: 0; padding: 2mm 1.5mm;
-        box-sizing: border-box; color: #000 !important; background: #fff !important;
-        font-family: 'Courier New', Courier, monospace, sans-serif;
-        font-size: 11px; line-height: 1.35;
+        box-sizing: border-box; color: #000000 !important; background: #ffffff !important;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-size: 11.5px; font-weight: 700; line-height: 1.38;
+        font-variant-numeric: tabular-nums;
       }
       body.print-credit-receipt #printable-credit-receipt,
-      body.print-credit-receipt #printable-credit-receipt * { visibility: visible !important; }
+      body.print-credit-receipt #printable-credit-receipt * {
+        visibility: visible !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body.print-credit-receipt #printable-credit-receipt {
         display: block !important; position: absolute; left: 0; top: 0;
         width: 72mm; max-width: 74mm; margin: 0; padding: 2mm 1.5mm;
-        box-sizing: border-box; color: #000 !important; background: #fff !important;
-        font-family: 'Courier New', Courier, monospace, sans-serif;
-        font-size: 11px; line-height: 1.35;
+        box-sizing: border-box; color: #000000 !important; background: #ffffff !important;
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-size: 11.5px; font-weight: 700; line-height: 1.38;
+        font-variant-numeric: tabular-nums;
       }
       body.print-report #printable-a4-report,
       body.print-report #printable-a4-report * { visibility: visible !important; }
@@ -1784,8 +1796,8 @@
           <div class="flex items-center gap-2.5">
             <img id="view-inv-hotel-logo" src="" class="max-w-[56px] max-h-[38px] w-auto h-auto object-contain rounded bg-white p-0.5 hidden shrink-0" alt="Logo">
             <div>
-              <p id="view-inv-hotel-name" class="font-bold text-white uppercase">Grand Hotel</p>
-              <p id="view-inv-hotel-contact" class="text-[10px] text-slate-400">--</p>
+              <p id="view-inv-hotel-name" class="text-base font-black text-white uppercase tracking-wide">Grand Hotel</p>
+              <p id="view-inv-hotel-contact" class="text-[11px] text-slate-300 font-medium">--</p>
             </div>
           </div>
           <span id="view-inv-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 shrink-0">PAID</span>
@@ -1852,94 +1864,124 @@
   <!-- ==================== PRINTABLE 80MM CREDIT SETTLEMENT RECEIPT ==================== -->
   <div id="printable-credit-receipt" class="hidden">
     <div style="text-align:center;margin-bottom:6px;">
-      <img id="credit-receipt-hotel-logo" src="" style="max-width:130px;max-height:46px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 4px auto;" alt="Logo">
-      <h2 id="credit-receipt-hotel-name" style="font-size:14px;font-weight:bold;margin:0;text-transform:uppercase;">Grand Hotel</h2>
-      <p id="credit-receipt-hotel-address" style="font-size:10px;margin:2px 0;">No. 12 Main Street</p>
-      <p id="credit-receipt-hotel-phone" style="font-size:10px;margin:0;">Tel: 0771234567</p>
-      <div style="border-top:1px dashed #000;margin:6px 0;"></div>
-      <h3 style="font-size:12px;font-weight:bold;margin:2px 0;letter-spacing:0.5px;">CREDIT PAYMENT RECEIPT</h3>
-      <p style="font-size:9px;margin:0;">(ණය පියවීමේ රිසිට්පත)</p>
-      <div style="border-top:1px dashed #000;margin:6px 0;"></div>
+      <img id="credit-receipt-hotel-logo" src="" style="max-width:140px;max-height:50px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 5px auto;" alt="Logo">
+      <h2 id="credit-receipt-hotel-name" style="font-size:21px;font-weight:900;margin:2px 0 3px 0;text-transform:uppercase;letter-spacing:0.8px;line-height:1.15;color:#000;">Grand Hotel</h2>
+      <p id="credit-receipt-hotel-address" style="font-size:11px;font-weight:700;margin:2px 0;color:#000;">No. 12 Main Street</p>
+      <p id="credit-receipt-hotel-phone" style="font-size:11px;font-weight:700;margin:0;color:#000;">Tel: 0771234567</p>
+      <div style="border-top:2px solid #000;border-bottom:2px solid #000;margin:6px 0;padding:3px 0;">
+        <h3 style="font-size:12px;font-weight:900;margin:0;letter-spacing:1.2px;text-transform:uppercase;color:#000;">CREDIT PAYMENT RECEIPT</h3>
+        <p style="font-size:9.5px;font-weight:800;margin:1px 0 0 0;color:#000;">(ණය පියවීමේ රිසිට්පත)</p>
+      </div>
     </div>
-    <div style="font-size:10px;margin-bottom:6px;line-height:1.4;">
-      <p style="margin:1px 0;"><strong>Voucher:</strong> <span id="credit-receipt-id">#V-1001</span></p>
-      <p style="margin:1px 0;"><strong>Date:</strong> <span id="credit-receipt-date">--</span></p>
-      <p style="margin:1px 0;"><strong>Customer:</strong> <span id="credit-receipt-cust-name">--</span></p>
-      <p style="margin:1px 0;"><strong>Contact:</strong> <span id="credit-receipt-cust-phone">--</span></p>
-      <p style="margin:1px 0;"><strong>Method:</strong> <span id="credit-receipt-method">Cash</span></p>
-      <p style="margin:1px 0;"><strong>Cashier:</strong> <span id="credit-receipt-cashier">Admin</span></p>
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px;line-height:1.45;color:#000;">
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Voucher:</span><span id="credit-receipt-id" style="font-weight:900;">#V-1001</span></div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Date:</span><span id="credit-receipt-date" style="font-weight:800;">--</span></div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Customer:</span><span id="credit-receipt-cust-name" style="font-weight:900;">--</span></div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Contact:</span><span id="credit-receipt-cust-phone">--</span></div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Method:</span><span id="credit-receipt-method" style="font-weight:800;">Cash</span></div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;"><span>Cashier:</span><span id="credit-receipt-cashier">Admin</span></div>
     </div>
-    <div style="border-top:1px dashed #000;margin:6px 0;"></div>
-    <div style="font-size:10px;text-align:right;line-height:1.4;">
-      <p style="margin:2px 0;"><strong>Prev Credit Due:</strong> Rs. <span id="credit-receipt-prev-balance">0.00</span></p>
-      <p style="margin:3px 0;font-size:12px;font-weight:bold;"><strong>Paid Now:</strong> Rs. <span id="credit-receipt-amount-paid">0.00</span></p>
-      <div style="border-top:1px solid #000;margin:3px 0;"></div>
-      <p style="margin:2px 0;font-size:11px;font-weight:bold;"><strong>Balance Due:</strong> Rs. <span id="credit-receipt-new-balance">0.00</span></p>
+    <div style="border-top:1.5px dashed #000;margin:6px 0;"></div>
+    <div style="font-size:11.5px;font-weight:700;line-height:1.5;color:#000;">
+      <div style="display:flex;justify-content:space-between;margin:2px 0;"><span>Prev Credit Due:</span><span>Rs. <span id="credit-receipt-prev-balance">0.00</span></span></div>
+      <div style="display:flex;justify-content:space-between;margin:4px 0;padding:4px 0;border-top:2px solid #000;border-bottom:2px solid #000;font-size:13.5px;font-weight:900;"><span>PAID NOW:</span><span>Rs. <span id="credit-receipt-amount-paid">0.00</span></span></div>
+      <div style="display:flex;justify-content:space-between;margin:2px 0;font-size:12.5px;font-weight:900;"><span>BALANCE DUE:</span><span>Rs. <span id="credit-receipt-new-balance">0.00</span></span></div>
     </div>
-    <div id="credit-receipt-notes-container" style="font-size:9px;margin-top:6px;">
-      <p style="margin:2px 0;"><strong>Notes:</strong> <span id="credit-receipt-note">--</span></p>
+    <div id="credit-receipt-notes-container" style="font-size:10px;font-weight:700;margin-top:6px;padding:3px 5px;border:1px dashed #000;color:#000;">
+      <p style="margin:0;"><strong style="font-weight:900;">Notes:</strong> <span id="credit-receipt-note">--</span></p>
     </div>
-    <div style="text-align:center;margin-top:12px;font-size:9px;">
+    <div style="text-align:center;margin-top:14px;font-size:10px;font-weight:700;color:#000;">
       <p style="margin:0;">........................................</p>
-      <p style="margin:2px 0;">Customer / Cashier Signature</p>
-      <p style="margin:4px 0 0 0;">Thank you for your payment!</p>
+      <p style="margin:2px 0;font-weight:800;">Customer / Cashier Signature</p>
+      <p style="margin:4px 0 0 0;font-weight:900;">★ Thank you for your payment! ★</p>
     </div>
-    <div style="border-top:1px dashed #000;margin-top:8px;padding-top:5px;text-align:center;font-size:9px;line-height:1.35;">
-      <div style="font-weight:bold;">Powered by DSK POS</div>
-      <div style="font-weight:bold;">Tel: 078-5705966</div>
+    <div style="border-top:1.5px dashed #000;margin-top:8px;padding-top:5px;text-align:center;font-size:10px;font-weight:800;line-height:1.35;color:#000;">
+      <div>Powered by DSK POS &bull; Tel: 078-5705966</div>
     </div>
   </div>
 
   <!-- ==================== 80MM THERMAL BILL RECEIPT ==================== -->
   <div id="printable-receipt" class="hidden">
-    <div style="text-align:center;margin-bottom:6px;">
-      <img id="receipt-hotel-logo" src="" style="max-width:140px;max-height:48px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 4px auto;" alt="Logo">
-      <h2 id="receipt-hotel-name" style="font-size:14px;font-weight:bold;margin:0;text-transform:uppercase;">Grand Hotel</h2>
-      <p id="receipt-hotel-address" style="font-size:10px;margin:2px 0;">No. 12 Main Street</p>
-      <p id="receipt-hotel-phone" style="font-size:10px;margin:0;">Tel: 0771234567</p>
-      <div style="border-top:1px dashed #000;margin:6px 0;"></div>
+    <div style="text-align:center;margin-bottom:5px;">
+      <img id="receipt-hotel-logo" src="" style="max-width:145px;max-height:52px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 5px auto;" alt="Logo">
+      <h2 id="receipt-hotel-name" style="font-size:21px;font-weight:900;margin:2px 0 3px 0;text-transform:uppercase;letter-spacing:0.8px;line-height:1.15;color:#000;">Grand Hotel</h2>
+      <p id="receipt-hotel-address" style="font-size:11px;font-weight:700;margin:2px 0;color:#000;">No. 12 Main Street</p>
+      <p id="receipt-hotel-phone" style="font-size:11px;font-weight:700;margin:0;color:#000;">Tel: 0771234567</p>
+      <div style="border-top:2px solid #000;border-bottom:2px solid #000;margin:6px 0 5px 0;padding:2.5px 0;font-size:12px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;color:#000;">
+        INVOICE
+      </div>
     </div>
-    <div style="font-size:10px;margin-bottom:6px;line-height:1.4;">
-      <p style="margin:1px 0;"><strong>Bill No:</strong> <span id="receipt-bill-id">#1001</span></p>
-      <p style="margin:1px 0;"><strong>Date:</strong> <span id="receipt-date">--</span></p>
-      <p style="margin:1px 0;"><strong>Type:</strong> <span id="receipt-type">Dine-In</span> <span id="receipt-table-info"></span></p>
-      <p style="margin:1px 0;"><strong>Cashier:</strong> <span id="receipt-cashier">Admin</span></p>
-      <p style="margin:1px 0;"><strong>Customer:</strong> <span id="receipt-phone">--</span></p>
+    <div style="font-size:11px;font-weight:700;margin-bottom:6px;line-height:1.45;color:#000;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin:1.5px 0;">
+        <span><strong style="font-weight:900;">Bill No:</strong> <span id="receipt-bill-id" style="font-weight:900;font-size:12px;">#1001</span></span>
+        <span id="receipt-date" style="font-size:10.5px;font-weight:700;">--</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;">
+        <span><strong style="font-weight:900;">Type:</strong> <span id="receipt-type" style="font-weight:800;">Dine-In</span> <span id="receipt-table-info" style="font-weight:800;"></span></span>
+        <span><strong style="font-weight:900;">Cashier:</strong> <span id="receipt-cashier" style="font-weight:800;">Admin</span></span>
+      </div>
+      <div style="margin:1.5px 0;">
+        <strong style="font-weight:900;">Customer:</strong> <span id="receipt-phone" style="font-weight:800;">--</span>
+      </div>
     </div>
-    <div style="border-top:1px dashed #000;margin:5px 0;"></div>
-    <table style="width:100%;font-size:10px;text-align:left;border-collapse:collapse;table-layout:fixed;">
+    <table style="width:100%;font-size:11px;font-weight:700;text-align:left;border-collapse:collapse;table-layout:fixed;color:#000;">
       <thead>
-        <tr style="border-bottom:1px solid #000;">
-          <th style="padding:2px 0;width:44%;">Item</th>
-          <th style="padding:2px 0;width:12%;text-align:center;">Qty</th>
-          <th style="padding:2px 0;width:21%;text-align:right;">Price</th>
-          <th style="padding:2px 0;width:23%;text-align:right;">Total</th>
+        <tr style="border-top:1.5px solid #000;border-bottom:1.5px solid #000;font-size:10.5px;font-weight:900;text-transform:uppercase;">
+          <th style="padding:3.5px 0;width:44%;">Item</th>
+          <th style="padding:3.5px 0;width:12%;text-align:center;">Qty</th>
+          <th style="padding:3.5px 0;width:21%;text-align:right;">Price</th>
+          <th style="padding:3.5px 0;width:23%;text-align:right;">Total</th>
         </tr>
       </thead>
       <tbody id="receipt-items-body"></tbody>
     </table>
-    <div style="border-top:1px dashed #000;margin:5px 0;"></div>
-    <div style="font-size:10px;text-align:right;line-height:1.45;">
-      <p style="margin:1px 0;"><strong>Subtotal:</strong> Rs. <span id="receipt-subtotal">0.00</span></p>
-      <p style="margin:1px 0;"><strong>Discount:</strong> Rs. <span id="receipt-discount">0.00</span></p>
-      <p style="margin:3px 0;font-size:12px;font-weight:bold;border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 0;"><strong>NET TOTAL:</strong> Rs. <span id="receipt-total">0.00</span></p>
-      <p style="margin:2px 0;"><strong>Paid Amount:</strong> Rs. <span id="receipt-paid">0.00</span></p>
-      <p style="margin:1px 0;"><strong>Bill Due:</strong> Rs. <span id="receipt-due">0.00</span></p>
-      <p style="margin:1px 0;"><strong>Status:</strong> <span id="receipt-status-badge">PAID</span></p>
+    <div style="border-top:1.5px solid #000;margin-top:2px;padding-top:4px;font-size:11.5px;font-weight:700;line-height:1.45;color:#000;">
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;">
+        <span>Subtotal</span>
+        <span style="font-weight:800;">Rs. <span id="receipt-subtotal">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;">
+        <span>Discount</span>
+        <span style="font-weight:800;">Rs. <span id="receipt-discount">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;padding:4px 0;border-top:2px solid #000;border-bottom:2px solid #000;font-size:14.5px;font-weight:900;">
+        <span>NET TOTAL</span>
+        <span>Rs. <span id="receipt-total">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:2px 0;">
+        <span>Paid Amount</span>
+        <span style="font-weight:800;">Rs. <span id="receipt-paid">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:1.5px 0;">
+        <span>Bill Due</span>
+        <span style="font-weight:800;">Rs. <span id="receipt-due">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:3px 0 1px 0;">
+        <span>Status</span>
+        <span id="receipt-status-badge" style="border:1.5px solid #000;padding:1px 7px;font-size:10.5px;font-weight:900;letter-spacing:0.6px;">PAID</span>
+      </div>
     </div>
-    <div id="receipt-credit-section" style="display:none;border-top:1px dashed #000;margin-top:5px;padding-top:4px;font-size:10px;text-align:right;line-height:1.4;">
-      <p style="margin:1px 0;"><strong>Prev Credit Due:</strong> Rs. <span id="receipt-prev-credit">0.00</span></p>
-      <p style="margin:1px 0;"><strong>Credit (+/-):</strong> <span id="receipt-credit-adj">Rs. 0.00</span></p>
-      <p style="margin:2px 0;font-size:11px;font-weight:bold;border-top:1px solid #000;padding-top:2px;"><strong>TOTAL CREDIT DUE:</strong> Rs. <span id="receipt-new-credit">0.00</span></p>
+    <div id="receipt-credit-section" style="display:none;border:1.5px dashed #000;margin-top:6px;padding:4px 6px;font-size:11px;font-weight:700;line-height:1.45;color:#000;">
+      <div style="display:flex;justify-content:space-between;margin:1px 0;">
+        <span>Prev Credit Due:</span>
+        <span style="font-weight:800;">Rs. <span id="receipt-prev-credit">0.00</span></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:1px 0;">
+        <span>Credit (+/-):</span>
+        <span id="receipt-credit-adj" style="font-weight:800;">Rs. 0.00</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin:3px 0 0 0;padding-top:3px;border-top:1.5px solid #000;font-size:12px;font-weight:900;">
+        <span>TOTAL CREDIT DUE:</span>
+        <span>Rs. <span id="receipt-new-credit">0.00</span></span>
+      </div>
     </div>
-    <div style="text-align:center;margin-top:8px;font-size:9.5px;">
-      <p style="margin:0;font-weight:bold;">Thank you! Please Come Again.</p>
+    <div style="text-align:center;margin-top:8px;font-size:11px;font-weight:900;letter-spacing:0.4px;color:#000;">
+      <p style="margin:0;">★ THANK YOU! PLEASE COME AGAIN ★</p>
     </div>
     <!-- Scannable Bill Barcode -->
-    <div id="receipt-barcode-box" style="margin:6px auto 2px auto;text-align:center;"></div>
-    <div style="border-top:1px dashed #000;margin-top:5px;padding-top:5px;text-align:center;font-size:9px;line-height:1.35;">
-      <div style="font-weight:bold;">Powered by DSK POS</div>
-      <div style="font-weight:bold;">Tel: 078-5705966</div>
+    <div id="receipt-barcode-box" style="margin:6px auto 3px auto;text-align:center;"></div>
+    <div style="border-top:1.5px dashed #000;margin-top:5px;padding-top:5px;text-align:center;font-size:10px;font-weight:800;line-height:1.35;color:#000;">
+      <div>Powered by DSK POS &bull; Tel: 078-5705966</div>
     </div>
   </div>
 
@@ -3551,9 +3593,9 @@
 
       const rects = bars.map(b => `<rect x="${b.x}" y="2" width="${b.w}" height="${heightPx}" fill="#000"/>`).join('');
       return `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${heightPx + 14}" style="width:100%;max-width:210px;height:auto;display:block;margin:0 auto;background:#fff;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${heightPx + 15}" style="width:100%;max-width:215px;height:auto;display:block;margin:0 auto;background:#fff;">
           ${rects}
-          <text x="${totalWidth / 2}" y="${heightPx + 12}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="#000">${clean}</text>
+          <text x="${totalWidth / 2}" y="${heightPx + 13}" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="900" fill="#000">${clean}</text>
         </svg>
       `;
     }
@@ -3585,9 +3627,10 @@
       setText('receipt-phone', (order.customerName ? order.customerName + ' - ' : '') + (order.phone || 'N/A'));
       const tbody = document.getElementById("receipt-items-body");
       tbody.innerHTML = "";
-      (order.items || []).forEach(i => {
+      (order.items || []).forEach((i, idx, arr) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td style="padding:2px 2px 2px 0;word-break:break-word;">${i.name}</td><td style="padding:2px 0;text-align:center;">${i.qty}</td><td style="padding:2px 0;text-align:right;">${(i.price||0).toFixed(2)}</td><td style="padding:2px 0;text-align:right;">${((i.price||0)*(i.qty||1)).toFixed(2)}</td>`;
+        const rowBorder = idx < arr.length - 1 ? "border-bottom:1px dotted #000;" : "";
+        tr.innerHTML = `<td style="padding:3.5px 3px 3.5px 0;word-break:break-word;font-weight:700;color:#000;${rowBorder}">${i.name}</td><td style="padding:3.5px 0;text-align:center;font-weight:800;color:#000;${rowBorder}">${i.qty}</td><td style="padding:3.5px 0;text-align:right;font-weight:700;color:#000;${rowBorder}">${(i.price||0).toFixed(2)}</td><td style="padding:3.5px 0;text-align:right;font-weight:800;color:#000;${rowBorder}">${((i.price||0)*(i.qty||1)).toFixed(2)}</td>`;
         tbody.appendChild(tr);
       });
       const paid = order.paidAmount !== undefined ? order.paidAmount : order.total;
@@ -3616,7 +3659,7 @@
       }
 
       const barcodeBox = document.getElementById('receipt-barcode-box');
-      if (barcodeBox) barcodeBox.innerHTML = generateCode128SVG(order.billId, 38);
+      if (barcodeBox) barcodeBox.innerHTML = generateCode128SVG(order.billId, 42);
 
       window.print();
     }
