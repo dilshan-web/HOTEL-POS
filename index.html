@@ -70,10 +70,11 @@
   <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8">
       <div class="text-center mb-6">
-        <div id="login-logo-container" class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center overflow-hidden shadow-inner">
+        <div id="login-logo-container" class="w-auto min-w-[80px] max-w-[180px] h-20 mx-auto mb-3 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center overflow-hidden shadow-inner p-1.5">
           <i class="fa-solid fa-hotel text-3xl text-indigo-400"></i>
         </div>
         <h1 id="login-hotel-name" class="text-2xl font-black text-white tracking-wide">GRAND HOTEL POS</h1>
+        <p id="login-hotel-contact" class="text-[11px] text-indigo-300/80 font-medium mt-0.5">No. 48, Main Street, Sri Lanka &bull; Tel: 0771234567</p>
         <p class="text-xs text-slate-400 mt-1">Cost & Profit Hotel Management System</p>
       </div>
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
@@ -114,12 +115,13 @@
       <div class="overflow-y-auto custom-scrollbar flex-1">
         <!-- Hotel Header -->
         <div class="p-4 border-b border-slate-800/60 flex items-center gap-3">
-          <img id="sidebar-logo" src="" class="w-10 h-10 rounded-xl object-cover hidden shadow-md" alt="Logo">
+          <img id="sidebar-logo" src="" class="max-w-[52px] max-h-[42px] w-auto h-auto rounded-lg object-contain bg-slate-900/60 p-0.5 hidden shadow-md shrink-0" alt="Logo">
           <div id="sidebar-logo-icon" class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center shadow-inner shrink-0">
             <i class="fa-solid fa-utensils text-lg"></i>
           </div>
           <div class="overflow-hidden">
             <h2 id="sidebar-hotel-name" class="font-bold text-sm text-white truncate">Grand Hotel</h2>
+            <p id="sidebar-hotel-phone" class="text-[10px] text-slate-400 truncate">Tel: 0771234567</p>
             <div class="flex items-center gap-1.5 mt-0.5">
               <span id="user-role-badge" class="inline-block px-2 py-0.5 text-[9px] font-bold bg-indigo-500/20 text-indigo-300 rounded-md uppercase">Admin</span>
               <span id="sidebar-user-name" class="text-[11px] text-slate-400 truncate"></span>
@@ -179,11 +181,15 @@
       <section id="tab-dashboard" class="tab-content active fade-in">
         <!-- Date Filter Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div>
-            <h1 class="text-lg font-black text-white flex items-center gap-2">
-              <i class="fa-solid fa-gauge-high text-indigo-400"></i> Dashboard & Analytics
-            </h1>
-            <p class="text-xs text-slate-400 mt-0.5">Real-time sales, net profit, expenses & pending receivables</p>
+          <div class="flex items-center gap-3">
+            <img id="dash-hotel-logo" src="" class="max-w-[54px] max-h-[44px] w-auto h-auto object-contain rounded-xl bg-slate-950 border border-slate-800 p-1 hidden shrink-0" alt="Logo">
+            <div>
+              <h1 class="text-lg font-black text-white flex items-center gap-2 flex-wrap">
+                <i class="fa-solid fa-gauge-high text-indigo-400"></i>
+                <span id="dash-hotel-name">Dashboard & Analytics</span>
+              </h1>
+              <p id="dash-hotel-contact" class="text-xs text-slate-400 mt-0.5">Real-time sales, net profit, expenses & pending receivables</p>
+            </div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
@@ -437,11 +443,16 @@
           <!-- RIGHT: Cart & Billing with Payment Options -->
           <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
             <div>
-              <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+              <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3 gap-2">
                 <h3 class="font-bold text-slate-200 text-sm flex items-center gap-2">
                   <i class="fa-solid fa-receipt text-indigo-400"></i> Current Order
                 </h3>
-                <button onclick="clearCart()" class="text-xs text-red-400 hover:text-red-300 font-semibold transition">Clear Cart</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openInvoiceHistoryModal()" class="bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1.5" title="View All Invoices / Scan Bill Barcode">
+                    <i class="fa-solid fa-barcode"></i> Invoices / Scan
+                  </button>
+                  <button onclick="clearCart()" class="text-xs text-red-400 hover:text-red-300 font-semibold transition">Clear Cart</button>
+                </div>
               </div>
               <!-- Order Type & Table -->
               <div class="grid grid-cols-2 gap-2 mb-2">
@@ -468,8 +479,8 @@
                   </select>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <input type="text" id="cust-name" placeholder="Name (නම)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                  <input type="tel" id="cust-phone" placeholder="Mobile: 07XXXXXXXX" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                  <input type="text" id="cust-name" oninput="calculateTotal()" placeholder="Name (නම)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                  <input type="tel" id="cust-phone" oninput="calculateTotal()" placeholder="Mobile: 07XXXXXXXX" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="flex items-center justify-between pt-0.5">
                   <label class="flex items-center gap-1.5 text-[10px] text-slate-400 cursor-pointer select-none">
@@ -530,17 +541,25 @@
                   </span>
                   <select id="cart-payment-status" onchange="handleCartPaymentStatusChange()" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
                     <option value="paid">✅ Full Payment (සම්පූර්ණ ගෙවීම)</option>
-                    <option value="advance">💰 Advance / Partial (අත්තිකාරම්)</option>
+                    <option value="advance">💰 Advance / Custom / Settle Credit (අත්තිකාරම් / ණය ගෙවීම)</option>
                     <option value="pending">⏳ Pending / Credit (හිඟ / ණය)</option>
                   </select>
                 </div>
-                <div id="cart-partial-payment-row" class="hidden flex justify-between items-center text-xs pt-1 border-t border-slate-800/60">
-                  <span class="text-slate-400">Paid Amount (ගෙවූ Rs.):</span>
-                  <input type="number" id="cart-paid-amount" value="0" min="0" oninput="calculateTotal()" class="w-28 bg-slate-950 border border-slate-800 rounded-lg text-right px-2 py-1 text-xs text-emerald-400 font-bold focus:outline-none focus:border-indigo-500">
+                <div id="cart-partial-payment-row" class="hidden space-y-1 pt-1 border-t border-slate-800/60">
+                  <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Cash Paid Now (ගෙවූ Rs.):</span>
+                    <input type="number" id="cart-paid-amount" value="0" min="0" oninput="calculateTotal()" class="w-28 bg-slate-950 border border-slate-800 rounded-lg text-right px-2 py-1 text-xs text-emerald-400 font-bold focus:outline-none focus:border-indigo-500">
+                  </div>
+                  <p class="text-[10px] text-slate-500 text-right">Tip: Enter more than Net Total to reduce old credit balance</p>
                 </div>
                 <div class="flex justify-between text-xs pt-1 border-t border-slate-800/40">
-                  <span class="text-slate-400">Pending Due (හිඟ මුදල):</span>
+                  <span class="text-slate-400">Pending Due on This Bill:</span>
                   <span id="cart-pending-amount" class="font-bold text-slate-300">Rs. 0.00</span>
+                </div>
+                <div id="cart-credit-summary-row" class="hidden bg-slate-950 border border-amber-500/30 rounded-lg p-2 space-y-1 text-[11px]">
+                  <div class="flex justify-between text-slate-400"><span>Prev Credit Balance (පෙර ණය):</span><span id="cart-prev-credit" class="font-semibold text-amber-300">Rs. 0.00</span></div>
+                  <div class="flex justify-between text-slate-400"><span>Credit Change (+/-):</span><span id="cart-credit-change" class="font-semibold text-slate-200">Rs. 0.00</span></div>
+                  <div class="flex justify-between font-bold text-white border-t border-slate-800 pt-1"><span>New Total Credit Due (මුළු ණය):</span><span id="cart-new-total-credit" class="text-red-400">Rs. 0.00</span></div>
                 </div>
               </div>
 
@@ -972,10 +991,16 @@
           </div>
 
           <!-- Orders Table with Payment Actions & Edit -->
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-            <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-list-check text-indigo-400"></i> Orders, Payment Status & Profit Log
-            </h3>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-indigo-400"></i> Orders, Payment Status &amp; Invoice History
+              </h3>
+              <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-barcode absolute left-3 top-2.5 text-indigo-400 text-xs"></i>
+                <input type="text" id="report-invoice-search" oninput="renderReports()" onkeydown="handleReportBarcodeScan(event)" placeholder="Scan Barcode / Search Bill #, Name, Mobile..." class="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none">
+              </div>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] uppercase">
@@ -1035,10 +1060,13 @@
                 <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
               </div>
               <div class="flex items-center gap-3">
-                <div id="settings-logo-preview-box" class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden">
+                <div id="settings-logo-preview-box" class="w-28 h-16 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden p-1 shrink-0">
                   <i class="fa-solid fa-image text-slate-600 text-lg"></i>
                 </div>
-                <span class="text-xs text-slate-400">Hotel Logo Preview</span>
+                <div class="space-y-1">
+                  <span class="text-xs text-slate-400 block">Auto-fit Logo Preview (ඕනෑම ප්‍රමාණයක Logo ස්වයංක්‍රීයව සැකසේ)</span>
+                  <button type="button" onclick="clearHotelLogo()" class="text-[11px] text-red-400 hover:underline">Remove Logo</button>
+                </div>
               </div>
             </div>
             <button onclick="saveHotelSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">Save Branding</button>
@@ -1068,7 +1096,7 @@
             </h3>
             <div class="space-y-3">
               <div><label class="block text-xs font-semibold text-slate-400 mb-1">SMS Webhook Endpoint</label><input type="text" id="setting-sms-api" value="https://api.sms-gateway.local/send" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></div>
-              <div><label class="block text-xs font-semibold text-slate-400 mb-1">SMS Template</label><textarea id="setting-sms-template" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">Thank you for visiting {HOTEL_NAME}! Bill Total: Rs.{AMOUNT}. Bill ID: {BILL_ID}. Powered by DSK POS - 078-5705966</textarea></div>
+              <div><label class="block text-xs font-semibold text-slate-400 mb-1">SMS Template (Sender: Hotel Name)</label><textarea id="setting-sms-template" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">[{HOTEL_NAME}] Dear {CUSTOMER_NAME}, Thank you! Bill ID: {BILL_ID}, Total: Rs.{AMOUNT}. Info: {HOTEL_PHONE}. Powered by DSK POS - 078-5705966</textarea><p class="text-[10px] text-slate-500 mt-1">Placeholders: <code class="text-indigo-300">{HOTEL_NAME}</code>, <code class="text-indigo-300">{HOTEL_PHONE}</code>, <code class="text-indigo-300">{CUSTOMER_NAME}</code>, <code class="text-indigo-300">{BILL_ID}</code>, <code class="text-indigo-300">{AMOUNT}</code></p></div>
             </div>
             <button onclick="saveSMSSettings()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">Save SMS Config</button>
           </div>
@@ -1682,9 +1710,149 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ALL INVOICE HISTORY & BARCODE SCAN ==================== -->
+  <div id="modal-invoice-history" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl p-6 space-y-4 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-barcode text-indigo-400"></i> All Invoice History &amp; Barcode Scanner (සියලුම බිල්පත් හා Barcode සෙවුම)
+          </h3>
+          <p class="text-xs text-slate-400">Scan a bill barcode, search by Bill # / Customer / Phone, view details, reprint, or delete mistaken bills</p>
+        </div>
+        <button onclick="closeInvoiceHistoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Scan / Search Bar -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-barcode absolute left-3 top-2.5 text-indigo-400 text-sm"></i>
+          <input type="text" id="invoice-lookup-search" oninput="renderInvoiceHistoryModal()" onkeydown="handleInvoiceLookupScan(event)" placeholder="Scan Barcode (e.g. BILL-123456) & press Enter, or type Name / Mobile..." autocomplete="off" class="w-full bg-slate-950 border border-indigo-500/40 focus:border-indigo-400 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none">
+        </div>
+        <select id="invoice-lookup-status" onchange="renderInvoiceHistoryModal()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+          <option value="all">All Invoices</option>
+          <option value="paid">✅ Paid</option>
+          <option value="advance">💰 Advance</option>
+          <option value="pending">⏳ Pending / Credit</option>
+        </select>
+      </div>
+
+      <!-- Invoice History Table -->
+      <div class="overflow-y-auto flex-1 custom-scrollbar border border-slate-800 rounded-xl bg-slate-950/70">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[10px] uppercase sticky top-0">
+            <tr>
+              <th class="p-3">Bill ID</th>
+              <th class="p-3">Date &amp; Time</th>
+              <th class="p-3">Customer / Type</th>
+              <th class="p-3 text-right">Total</th>
+              <th class="p-3 text-right">Paid</th>
+              <th class="p-3 text-right">Due</th>
+              <th class="p-3 text-center">Status</th>
+              <th class="p-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invoice-history-modal-body" class="divide-y divide-slate-800/50 text-slate-300"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-slate-800 text-xs text-slate-400">
+        <span id="invoice-history-summary-text">Showing 0 invoices</span>
+        <button type="button" onclick="closeInvoiceHistoryModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VIEW SINGLE INVOICE + BARCODE PREVIEW ==================== -->
+  <div id="modal-view-invoice" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice text-indigo-400"></i> Invoice Details (<span id="view-inv-bill-title">#BILL</span>)
+          </h3>
+          <p id="view-inv-date" class="text-xs text-slate-400 mt-0.5">--</p>
+        </div>
+        <button onclick="closeViewInvoiceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <input type="hidden" id="view-inv-bill-id">
+
+      <!-- Hotel & Customer Info -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 gap-2">
+          <div class="flex items-center gap-2.5">
+            <img id="view-inv-hotel-logo" src="" class="max-w-[56px] max-h-[38px] w-auto h-auto object-contain rounded bg-white p-0.5 hidden shrink-0" alt="Logo">
+            <div>
+              <p id="view-inv-hotel-name" class="font-bold text-white uppercase">Grand Hotel</p>
+              <p id="view-inv-hotel-contact" class="text-[10px] text-slate-400">--</p>
+            </div>
+          </div>
+          <span id="view-inv-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 shrink-0">PAID</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1 text-[11px]">
+          <div><span class="text-slate-400">Customer:</span> <span id="view-inv-customer" class="text-white font-semibold">-</span></div>
+          <div class="text-right"><span class="text-slate-400">Order Type:</span> <span id="view-inv-type" class="text-slate-200 font-semibold">-</span></div>
+          <div><span class="text-slate-400">Mobile:</span> <span id="view-inv-phone" class="text-slate-300">-</span></div>
+          <div class="text-right"><span class="text-slate-400">Cashier:</span> <span id="view-inv-cashier" class="text-slate-300">-</span></div>
+        </div>
+      </div>
+
+      <!-- Items Breakdown -->
+      <div class="border border-slate-800 rounded-xl bg-slate-950/70 p-2">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+            <tr>
+              <th class="pb-1.5">Item</th>
+              <th class="pb-1.5 text-center">Qty</th>
+              <th class="pb-1.5 text-right">Price</th>
+              <th class="pb-1.5 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="view-inv-items-body" class="divide-y divide-slate-800/40 text-slate-300"></tbody>
+        </table>
+      </div>
+
+      <!-- Totals -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1 text-xs">
+        <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="view-inv-subtotal">Rs. 0.00</span></div>
+        <div class="flex justify-between text-slate-400"><span>Discount</span><span id="view-inv-discount">Rs. 0.00</span></div>
+        <div class="flex justify-between font-bold text-white text-sm border-t border-slate-800 pt-1.5"><span>Net Total</span><span id="view-inv-total" class="text-indigo-400">Rs. 0.00</span></div>
+        <div class="flex justify-between text-emerald-400 font-semibold"><span>Cash Paid</span><span id="view-inv-paid">Rs. 0.00</span></div>
+        <div class="flex justify-between text-red-400 font-semibold"><span>Bill Pending Due</span><span id="view-inv-due">Rs. 0.00</span></div>
+        <div id="view-inv-credit-block" class="hidden border-t border-amber-500/30 mt-2 pt-2 space-y-1">
+          <div class="flex justify-between text-amber-300"><span>Previous Credit Balance:</span><span id="view-inv-prev-credit" class="font-semibold">Rs. 0.00</span></div>
+          <div class="flex justify-between text-slate-300"><span>Credit Added / Settled (+/-):</span><span id="view-inv-credit-adj" class="font-semibold">Rs. 0.00</span></div>
+          <div class="flex justify-between text-red-400 font-bold text-sm border-t border-slate-800 pt-1"><span>Total Credit Balance Due:</span><span id="view-inv-new-credit">Rs. 0.00</span></div>
+        </div>
+      </div>
+
+      <!-- Scannable Barcode Preview -->
+      <div class="bg-white rounded-xl p-3 text-center">
+        <div id="view-inv-barcode-box" class="flex justify-center"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="deleteOrderFromViewer()" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash"></i> Delete Wrong Bill
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="updatePaymentFromViewer()" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 px-3 py-2 rounded-xl text-xs font-semibold transition">
+            <i class="fa-solid fa-credit-card"></i> Update Pay
+          </button>
+          <button type="button" onclick="reprintFromViewer()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-lg">
+            <i class="fa-solid fa-print"></i> Print 80mm Bill
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== PRINTABLE 80MM CREDIT SETTLEMENT RECEIPT ==================== -->
   <div id="printable-credit-receipt" class="hidden">
     <div style="text-align:center;margin-bottom:6px;">
+      <img id="credit-receipt-hotel-logo" src="" style="max-width:130px;max-height:46px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 4px auto;" alt="Logo">
       <h2 id="credit-receipt-hotel-name" style="font-size:14px;font-weight:bold;margin:0;text-transform:uppercase;">Grand Hotel</h2>
       <p id="credit-receipt-hotel-address" style="font-size:10px;margin:2px 0;">No. 12 Main Street</p>
       <p id="credit-receipt-hotel-phone" style="font-size:10px;margin:0;">Tel: 0771234567</p>
@@ -1725,6 +1893,7 @@
   <!-- ==================== 80MM THERMAL BILL RECEIPT ==================== -->
   <div id="printable-receipt" class="hidden">
     <div style="text-align:center;margin-bottom:6px;">
+      <img id="receipt-hotel-logo" src="" style="max-width:140px;max-height:48px;width:auto;height:auto;object-fit:contain;display:none;margin:0 auto 4px auto;" alt="Logo">
       <h2 id="receipt-hotel-name" style="font-size:14px;font-weight:bold;margin:0;text-transform:uppercase;">Grand Hotel</h2>
       <p id="receipt-hotel-address" style="font-size:10px;margin:2px 0;">No. 12 Main Street</p>
       <p id="receipt-hotel-phone" style="font-size:10px;margin:0;">Tel: 0771234567</p>
@@ -1755,13 +1924,20 @@
       <p style="margin:1px 0;"><strong>Discount:</strong> Rs. <span id="receipt-discount">0.00</span></p>
       <p style="margin:3px 0;font-size:12px;font-weight:bold;border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 0;"><strong>NET TOTAL:</strong> Rs. <span id="receipt-total">0.00</span></p>
       <p style="margin:2px 0;"><strong>Paid Amount:</strong> Rs. <span id="receipt-paid">0.00</span></p>
-      <p style="margin:1px 0;"><strong>Pending Due:</strong> Rs. <span id="receipt-due">0.00</span></p>
+      <p style="margin:1px 0;"><strong>Bill Due:</strong> Rs. <span id="receipt-due">0.00</span></p>
       <p style="margin:1px 0;"><strong>Status:</strong> <span id="receipt-status-badge">PAID</span></p>
+    </div>
+    <div id="receipt-credit-section" style="display:none;border-top:1px dashed #000;margin-top:5px;padding-top:4px;font-size:10px;text-align:right;line-height:1.4;">
+      <p style="margin:1px 0;"><strong>Prev Credit Due:</strong> Rs. <span id="receipt-prev-credit">0.00</span></p>
+      <p style="margin:1px 0;"><strong>Credit (+/-):</strong> <span id="receipt-credit-adj">Rs. 0.00</span></p>
+      <p style="margin:2px 0;font-size:11px;font-weight:bold;border-top:1px solid #000;padding-top:2px;"><strong>TOTAL CREDIT DUE:</strong> Rs. <span id="receipt-new-credit">0.00</span></p>
     </div>
     <div style="text-align:center;margin-top:8px;font-size:9.5px;">
       <p style="margin:0;font-weight:bold;">Thank you! Please Come Again.</p>
     </div>
-    <div style="border-top:1px dashed #000;margin-top:7px;padding-top:5px;text-align:center;font-size:9px;line-height:1.35;">
+    <!-- Scannable Bill Barcode -->
+    <div id="receipt-barcode-box" style="margin:6px auto 2px auto;text-align:center;"></div>
+    <div style="border-top:1px dashed #000;margin-top:5px;padding-top:5px;text-align:center;font-size:9px;line-height:1.35;">
       <div style="font-weight:bold;">Powered by DSK POS</div>
       <div style="font-weight:bold;">Tel: 078-5705966</div>
     </div>
@@ -1771,7 +1947,7 @@
   <div id="printable-a4-report" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #333;padding-bottom:15px;margin-bottom:20px;">
       <div style="display:flex;align-items:center;gap:15px;">
-        <img id="a4-report-logo" src="" style="width:60px;height:60px;object-fit:cover;border-radius:8px;display:none;" alt="Logo">
+        <img id="a4-report-logo" src="" style="max-width:110px;max-height:60px;width:auto;height:auto;object-fit:contain;border-radius:6px;display:none;" alt="Logo">
         <div>
           <h1 id="a4-hotel-name" style="font-size:22px;font-weight:bold;margin:0;color:#111;">Grand Hotel</h1>
           <p id="a4-hotel-address" style="font-size:12px;margin:3px 0;color:#555;"></p>
@@ -1862,7 +2038,7 @@
         { username: "admin", password: "123", role: "admin", name: "Hotel Owner / Admin" },
         { username: "cashier", password: "123", role: "cashier", name: "Front Cashier" }
       ],
-      smsConfig: { apiEndpoint: "https://api.sms-gateway.local/send", template: "Thank you for visiting {HOTEL_NAME}! Bill Total: Rs.{AMOUNT}. Bill ID: {BILL_ID}.\nPowered by DSK POS - 078-5705966" },
+      smsConfig: { apiEndpoint: "https://api.sms-gateway.local/send", template: "[{HOTEL_NAME}] Dear {CUSTOMER_NAME}, Thank you! Bill ID: {BILL_ID}, Total: Rs.{AMOUNT}. Info: {HOTEL_PHONE}.\nPowered by DSK POS - 078-5705966" },
       eventCategories: ['wedding', 'festival', 'funeral', 'dane', 'birthday', 'corporate'],
       eventMenuItems: [...DEFAULT_EVENT_MENU_ITEMS],
       buffets: [
@@ -3038,6 +3214,20 @@
       calculateTotal();
     }
 
+    function findActivePOSCustomer() {
+      const selectedCustId = document.getElementById("pos-customer-select") ? document.getElementById("pos-customer-select").value : "";
+      if (selectedCustId) {
+        return (appData.customers || []).find(c => c.id === selectedCustId) || null;
+      }
+      const phone = (document.getElementById("cust-phone")?.value || "").trim();
+      const name = (document.getElementById("cust-name")?.value || "").trim();
+      if (!phone && (!name || name === "Guest Customer")) return null;
+      return (appData.customers || []).find(c =>
+        (phone && c.phone === phone) ||
+        (name && c.name && c.name.toLowerCase() === name.toLowerCase())
+      ) || null;
+    }
+
     function calculateTotal() {
       const subtotal = appData.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
       const totalCost = appData.cart.reduce((sum, item) => sum + ((item.costPrice || 0) * item.qty), 0);
@@ -3046,19 +3236,43 @@
       const estimatedProfit = Math.max(0, netTotal - totalCost);
 
       const payStatus = document.getElementById("cart-payment-status").value;
-      let paid = netTotal;
+      let cashPaid = netTotal;
       if (payStatus === 'advance') {
-        paid = parseFloat(document.getElementById("cart-paid-amount").value) || 0;
+        cashPaid = parseFloat(document.getElementById("cart-paid-amount").value) || 0;
       } else if (payStatus === 'pending') {
-        paid = 0;
+        cashPaid = 0;
       }
-      const pendingDue = Math.max(0, netTotal - paid);
+      const pendingDue = Math.max(0, netTotal - cashPaid);
 
       setText('cart-subtotal', `Rs. ${subtotal.toFixed(2)}`);
       setText('cart-total', `Rs. ${netTotal.toFixed(2)}`);
       setText('cart-pending-amount', `Rs. ${pendingDue.toFixed(2)}`);
       const costEl = document.getElementById("cart-cost"); if (costEl) costEl.innerText = `Rs. ${totalCost.toFixed(2)}`;
       const profEl = document.getElementById("cart-profit"); if (profEl) profEl.innerText = `Rs. ${estimatedProfit.toFixed(2)}`;
+
+      // Live Previous Credit + Adjustment Preview
+      const activeCust = findActivePOSCustomer();
+      const prevCredit = activeCust ? (parseFloat(activeCust.balance) || 0) : 0;
+      const extraTowardOld = (payStatus === 'advance' && cashPaid > netTotal && prevCredit > 0)
+        ? Math.min(prevCredit, cashPaid - netTotal)
+        : 0;
+      const creditAdj = pendingDue > 0 ? pendingDue : (extraTowardOld > 0 ? -extraTowardOld : 0);
+      const newTotalCredit = Math.max(0, prevCredit + creditAdj);
+
+      const credBox = document.getElementById('cart-credit-summary-row');
+      if (credBox) {
+        if (prevCredit > 0 || creditAdj !== 0) {
+          credBox.classList.remove('hidden');
+          setText('cart-prev-credit', `Rs. ${prevCredit.toFixed(2)}`);
+          const adjText = creditAdj > 0
+            ? `+Rs. ${creditAdj.toFixed(2)} (Added)`
+            : (creditAdj < 0 ? `-Rs. ${Math.abs(creditAdj).toFixed(2)} (Settled)` : 'Rs. 0.00');
+          setText('cart-credit-change', adjText);
+          setText('cart-new-total-credit', `Rs. ${newTotalCredit.toFixed(2)}`);
+        } else {
+          credBox.classList.add('hidden');
+        }
+      }
     }
 
     function toggleTableInput() {
@@ -3087,30 +3301,30 @@
       const dateStr = new Date().toLocaleString();
 
       const payStatus = document.getElementById("cart-payment-status").value;
-      let paidAmount = netTotal;
+      let cashReceived = netTotal;
       if (payStatus === 'advance') {
-        paidAmount = parseFloat(document.getElementById("cart-paid-amount").value) || 0;
+        cashReceived = parseFloat(document.getElementById("cart-paid-amount").value) || 0;
       } else if (payStatus === 'pending') {
-        paidAmount = 0;
+        cashReceived = 0;
       }
-      const pendingAmount = Math.max(0, netTotal - paidAmount);
+      const paidTowardBill = Math.min(cashReceived, netTotal);
+      const pendingAmount = Math.max(0, netTotal - paidTowardBill);
 
       // Customer lookup & credit limit check before committing order
-      const selectedCustId = document.getElementById("pos-customer-select") ? document.getElementById("pos-customer-select").value : "";
       const shouldSaveCust = document.getElementById("pos-save-customer") ? document.getElementById("pos-save-customer").checked : true;
-      let linkedCustomer = null;
+      let linkedCustomer = findActivePOSCustomer();
+      const prevCreditBalance = linkedCustomer ? (parseFloat(linkedCustomer.balance) || 0) : 0;
 
-      if (selectedCustId) {
-        linkedCustomer = (appData.customers || []).find(c => c.id === selectedCustId);
-      } else if (name && name !== "Guest Customer" && (phone || shouldSaveCust || pendingAmount > 0)) {
-        linkedCustomer = (appData.customers || []).find(c => (phone && c.phone === phone) || (c.name && c.name.toLowerCase() === name.toLowerCase()));
-      }
+      const settledPrevCredit = (payStatus === 'advance' && cashReceived > netTotal && prevCreditBalance > 0)
+        ? Math.min(prevCreditBalance, cashReceived - netTotal)
+        : 0;
+      const creditAdjustment = pendingAmount > 0 ? pendingAmount : (settledPrevCredit > 0 ? -settledPrevCredit : 0);
+      const newCreditBalance = Math.max(0, prevCreditBalance + creditAdjustment);
 
       if (linkedCustomer && pendingAmount > 0) {
-        const currentBal = parseFloat(linkedCustomer.balance) || 0;
         const limit = parseFloat(linkedCustomer.creditLimit) || 25000;
-        if (currentBal + pendingAmount > limit) {
-          if (!confirm(`⚠️ Credit Limit Warning (ණය සීමාව ඉක්මවයි)!\n\nCustomer: ${linkedCustomer.name}\nCredit Limit: Rs. ${limit.toFixed(2)}\nCurrent Due: Rs. ${currentBal.toFixed(2)}\nNew Pending: Rs. ${pendingAmount.toFixed(2)}\nNew Total Due: Rs. ${(currentBal + pendingAmount).toFixed(2)}\n\nDo you still want to proceed?`)) {
+        if (newCreditBalance > limit) {
+          if (!confirm(`⚠️ Credit Limit Warning (ණය සීමාව ඉක්මවයි)!\n\nCustomer: ${linkedCustomer.name}\nCredit Limit: Rs. ${limit.toFixed(2)}\nPrevious Due: Rs. ${prevCreditBalance.toFixed(2)}\nNew Pending: Rs. ${pendingAmount.toFixed(2)}\nNew Total Due: Rs. ${newCreditBalance.toFixed(2)}\n\nDo you still want to proceed?`)) {
             return;
           }
         }
@@ -3136,9 +3350,29 @@
         appData.customers.push(linkedCustomer);
       }
 
-      if (linkedCustomer && pendingAmount > 0) {
-        linkedCustomer.balance = (parseFloat(linkedCustomer.balance) || 0) + pendingAmount;
+      if (linkedCustomer) {
+        linkedCustomer.balance = newCreditBalance;
+        if (settledPrevCredit > 0) {
+          if (!appData.customerSettlements) appData.customerSettlements = [];
+          appData.customerSettlements.unshift({
+            id: "SET-" + Math.floor(1000 + Math.random() * 9000),
+            relatedBillId: billId,
+            customerId: linkedCustomer.id,
+            customerName: linkedCustomer.name,
+            customerPhone: linkedCustomer.phone || phone || '',
+            amount: settledPrevCredit,
+            date: new Date().toLocaleDateString(),
+            timestamp: Date.now(),
+            paymentMethod: "Cash",
+            note: `Paid extra on Bill #${billId}`,
+            prevBalance: prevCreditBalance,
+            newBalance: newCreditBalance,
+            cashier: currentUser ? currentUser.username : 'admin'
+          });
+        }
       }
+
+      const effectiveBillStatus = pendingAmount === 0 ? 'paid' : (paidTowardBill > 0 ? 'advance' : 'pending');
 
       const newOrder = {
         billId,
@@ -3154,9 +3388,14 @@
         subtotal,
         discount,
         total: netTotal,
-        paidAmount,
+        paidAmount: paidTowardBill,
+        cashReceived: cashReceived,
+        settledPrevCredit: settledPrevCredit,
         pendingAmount,
-        paymentStatus: payStatus,
+        paymentStatus: effectiveBillStatus,
+        prevCreditBalance,
+        creditAdjustment,
+        newCreditBalance,
         cost: totalCost,
         profit: orderProfit,
         smsSent: sendSMS
@@ -3164,7 +3403,15 @@
 
       appData.orders.unshift(newOrder);
       saveStorage();
-      if (sendSMS && phone) triggerMobileSMSGateway(phone, netTotal, billId);
+      if (sendSMS && phone) {
+        triggerMobileSMSGateway(phone, netTotal, billId, name, {
+          prevCredit: prevCreditBalance,
+          creditAdj: creditAdjustment,
+          newCredit: newCreditBalance,
+          paidCash: cashReceived,
+          billDue: pendingAmount
+        });
+      }
       printThermalReceipt(newOrder);
       clearCart();
       document.getElementById("cust-phone").value = "";
@@ -3178,9 +3425,9 @@
       document.getElementById("cart-paid-amount").value = "0";
       document.getElementById("cart-partial-payment-row").classList.add("hidden");
 
-      let alertMsg = `✅ Order Created: Bill #${billId}\nTotal: Rs. ${netTotal.toFixed(2)}\nPaid: Rs. ${paidAmount.toFixed(2)}\nPending Due: Rs. ${pendingAmount.toFixed(2)}`;
-      if (linkedCustomer && pendingAmount > 0) {
-        alertMsg += `\n\n💳 Added to Customer Credit: ${linkedCustomer.name}\nTotal Current Credit Due: Rs. ${parseFloat(linkedCustomer.balance).toFixed(2)}`;
+      let alertMsg = `✅ Order Created: Bill #${billId}\nBill Total: Rs. ${netTotal.toFixed(2)}\nCash Received: Rs. ${cashReceived.toFixed(2)}\nBill Due: Rs. ${pendingAmount.toFixed(2)}`;
+      if (prevCreditBalance > 0 || creditAdjustment !== 0) {
+        alertMsg += `\n\n💳 Credit Summary (${linkedCustomer ? linkedCustomer.name : name}):\nPrevious Credit: Rs. ${prevCreditBalance.toFixed(2)}\nBill Credit Change: ${creditAdjustment >= 0 ? '+' : '-'}Rs. ${Math.abs(creditAdjustment).toFixed(2)}\nTotal Credit Balance Due: Rs. ${newCreditBalance.toFixed(2)}`;
       }
       alert(alertMsg);
       renderAll();
@@ -3196,49 +3443,374 @@
       }
     }
 
-    function triggerMobileSMSGateway(phone, amount, billId) {
-      let msg = (appData.smsConfig.template || "Thank you for visiting {HOTEL_NAME}! Bill Total: Rs.{AMOUNT}. Bill ID: {BILL_ID}.")
-        .replace("{HOTEL_NAME}", appData.hotel.name)
-        .replace("{AMOUNT}", amount.toFixed(2))
-        .replace("{BILL_ID}", billId);
+    function triggerMobileSMSGateway(phone, amount, billId, customerName, creditInfo) {
+      const hotelName = (appData.hotel && appData.hotel.name) ? appData.hotel.name.trim() : "Grand Hotel";
+      const hotelPhone = (appData.hotel && appData.hotel.phone) ? appData.hotel.phone.trim() : "";
+      const hotelAddress = (appData.hotel && appData.hotel.address) ? appData.hotel.address.trim() : "";
+      const custName = customerName || "Customer";
+
+      const prevCred = creditInfo ? (creditInfo.prevCredit || 0) : 0;
+      const credAdj = creditInfo ? (creditInfo.creditAdj || 0) : 0;
+      const newCred = creditInfo ? (creditInfo.newCredit || 0) : 0;
+      const hasCredit = (prevCred > 0 || newCred > 0 || credAdj !== 0);
+
+      let msg = (appData.smsConfig.template || "[{HOTEL_NAME}] Dear {CUSTOMER_NAME}, Thank you! Bill ID: {BILL_ID}, Total: Rs.{AMOUNT}. Info: {HOTEL_PHONE}.")
+        .replace(/\{HOTEL_NAME\}/g, hotelName)
+        .replace(/\{HOTEL_PHONE\}/g, hotelPhone)
+        .replace(/\{HOTEL_ADDRESS\}/g, hotelAddress)
+        .replace(/\{CUSTOMER_NAME\}/g, custName)
+        .replace(/\{AMOUNT\}/g, amount.toFixed(2))
+        .replace(/\{BILL_ID\}/g, billId)
+        .replace(/\{PREV_CREDIT\}/g, prevCred.toFixed(2))
+        .replace(/\{CREDIT_BALANCE\}/g, newCred.toFixed(2));
+
+      // Ensure Hotel Name is prominently displayed as sender/header
+      if (hotelName && !msg.toLowerCase().includes(hotelName.toLowerCase())) {
+        msg = `[${hotelName}${hotelPhone ? ' | ' + hotelPhone : ''}]\n` + msg;
+      }
+
+      // Append Credit Balance Breakdown if customer has previous or new credit balance
+      if (hasCredit && !msg.toLowerCase().includes("credit due")) {
+        const adjLabel = credAdj > 0
+          ? `Added: +Rs.${credAdj.toFixed(2)}`
+          : (credAdj < 0 ? `Paid Old Credit: -Rs.${Math.abs(credAdj).toFixed(2)}` : `Added: Rs.0.00`);
+        const creditLine = `\nPrev Credit: Rs.${prevCred.toFixed(2)} | ${adjLabel} | Total Credit Due: Rs.${newCred.toFixed(2)}`;
+        if (msg.toLowerCase().includes("powered by dsk pos")) {
+          msg = msg.replace(/(Powered by DSK POS)/i, `${creditLine.trim()}\n$1`);
+        } else {
+          msg += creditLine;
+        }
+      }
+
       if (!msg.toLowerCase().includes("dsk pos")) {
         msg += "\nPowered by DSK POS | 078-5705966";
       }
-      fetch(appData.smsConfig.apiEndpoint, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ to:phone, message:msg, simSlot:1 }) }).catch(() => {});
+
+      fetch(appData.smsConfig.apiEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: phone,
+          sender: hotelName,
+          senderId: hotelName,
+          hotelName: hotelName,
+          hotelPhone: hotelPhone,
+          billId: billId,
+          prevCredit: prevCred,
+          creditAdjustment: credAdj,
+          totalCreditDue: newCred,
+          message: msg,
+          simSlot: 1
+        })
+      }).catch(() => {});
+
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        if (confirm("Send SMS via Phone SIM?")) window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+        if (confirm(`Send SMS under "${hotelName}" via Phone SIM?`)) window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
       }
+    }
+
+    // Standard ISO/IEC 15417 Code-128B Scannable Vector Barcode Generator (100% offline-ready)
+    const CODE128_PATTERNS = [
+      "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+      "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+      "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+      "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+      "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+      "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+      "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+      "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+      "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+      "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+      "114131","311141","411131","211412","211214","211232","2331112"
+    ];
+
+    function generateCode128SVG(text, heightPx = 38) {
+      const clean = String(text || '').replace(/[^\x20-\x7E]/g, '');
+      if (!clean) return '';
+      const codes = [104]; // Start Code B
+      let checksum = 104;
+      for (let i = 0; i < clean.length; i++) {
+        const val = clean.charCodeAt(i) - 32;
+        codes.push(val);
+        checksum += val * (i + 1);
+      }
+      codes.push(checksum % 103);
+      codes.push(106); // Stop
+
+      let bars = [];
+      let totalWidth = 10; // Quiet zone left
+      codes.forEach(c => {
+        const pat = CODE128_PATTERNS[c] || '';
+        for (let j = 0; j < pat.length; j++) {
+          const w = parseInt(pat[j], 10);
+          if (j % 2 === 0) bars.push({ x: totalWidth, w });
+          totalWidth += w;
+        }
+      });
+      totalWidth += 10; // Quiet zone right
+
+      const rects = bars.map(b => `<rect x="${b.x}" y="2" width="${b.w}" height="${heightPx}" fill="#000"/>`).join('');
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalWidth} ${heightPx + 14}" style="width:100%;max-width:210px;height:auto;display:block;margin:0 auto;background:#fff;">
+          ${rects}
+          <text x="${totalWidth / 2}" y="${heightPx + 12}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="#000">${clean}</text>
+        </svg>
+      `;
+    }
+
+    function printBillById(billId) {
+      const order = (appData.orders || []).find(o => o.billId === billId);
+      if (order) printThermalReceipt(order);
     }
 
     function printThermalReceipt(order) {
       setPrintPageSize('thermal80');
       document.body.classList.remove("print-report", "print-credit-receipt", "print-dynamic-pdf");
       document.body.classList.add("print-receipt");
-      setText('receipt-hotel-name', appData.hotel.name);
-      setText('receipt-hotel-address', appData.hotel.address);
-      setText('receipt-hotel-phone', "Tel: " + appData.hotel.phone);
+
+      const rLogo = document.getElementById('receipt-hotel-logo');
+      if (rLogo) {
+        if (appData.hotel && appData.hotel.logo) { rLogo.src = appData.hotel.logo; rLogo.style.display = 'block'; }
+        else { rLogo.style.display = 'none'; }
+      }
+
+      setText('receipt-hotel-name', (appData.hotel && appData.hotel.name) ? appData.hotel.name : 'Grand Hotel');
+      setText('receipt-hotel-address', (appData.hotel && appData.hotel.address) ? appData.hotel.address : '');
+      setText('receipt-hotel-phone', (appData.hotel && appData.hotel.phone) ? ("Tel: " + appData.hotel.phone) : '');
       setText('receipt-bill-id', order.billId);
       setText('receipt-date', order.date);
       setText('receipt-type', order.orderType || 'Dine-In');
       setText('receipt-table-info', order.orderTable ? `(${order.orderTable})` : '');
-      setText('receipt-cashier', order.cashier);
+      setText('receipt-cashier', order.cashier || 'Admin');
       setText('receipt-phone', (order.customerName ? order.customerName + ' - ' : '') + (order.phone || 'N/A'));
       const tbody = document.getElementById("receipt-items-body");
       tbody.innerHTML = "";
-      order.items.forEach(i => {
+      (order.items || []).forEach(i => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td style="padding:2px 2px 2px 0;word-break:break-word;">${i.name}</td><td style="padding:2px 0;text-align:center;">${i.qty}</td><td style="padding:2px 0;text-align:right;">${i.price.toFixed(2)}</td><td style="padding:2px 0;text-align:right;">${(i.price*i.qty).toFixed(2)}</td>`;
+        tr.innerHTML = `<td style="padding:2px 2px 2px 0;word-break:break-word;">${i.name}</td><td style="padding:2px 0;text-align:center;">${i.qty}</td><td style="padding:2px 0;text-align:right;">${(i.price||0).toFixed(2)}</td><td style="padding:2px 0;text-align:right;">${((i.price||0)*(i.qty||1)).toFixed(2)}</td>`;
         tbody.appendChild(tr);
       });
       const paid = order.paidAmount !== undefined ? order.paidAmount : order.total;
+      const cashRecv = order.cashReceived !== undefined ? order.cashReceived : paid;
       const due = order.pendingAmount !== undefined ? order.pendingAmount : Math.max(0, order.total - paid);
-      setText('receipt-subtotal', order.subtotal.toFixed(2));
-      setText('receipt-discount', order.discount.toFixed(2));
-      setText('receipt-total', order.total.toFixed(2));
-      setText('receipt-paid', paid.toFixed(2));
+      setText('receipt-subtotal', (order.subtotal || order.total || 0).toFixed(2));
+      setText('receipt-discount', (order.discount || 0).toFixed(2));
+      setText('receipt-total', (order.total || 0).toFixed(2));
+      setText('receipt-paid', cashRecv.toFixed(2));
       setText('receipt-due', due.toFixed(2));
       setText('receipt-status-badge', (order.paymentStatus || 'PAID').toUpperCase());
+
+      const rCredSec = document.getElementById('receipt-credit-section');
+      if (rCredSec) {
+        const prevC = order.prevCreditBalance || 0;
+        const adjC = order.creditAdjustment !== undefined ? order.creditAdjustment : due;
+        const newC = order.newCreditBalance !== undefined ? order.newCreditBalance : Math.max(0, prevC + adjC);
+        if (prevC > 0 || newC > 0 || adjC !== 0) {
+          rCredSec.style.display = 'block';
+          setText('receipt-prev-credit', prevC.toFixed(2));
+          setText('receipt-credit-adj', adjC > 0 ? `+Rs. ${adjC.toFixed(2)}` : (adjC < 0 ? `-Rs. ${Math.abs(adjC).toFixed(2)}` : 'Rs. 0.00'));
+          setText('receipt-new-credit', newC.toFixed(2));
+        } else {
+          rCredSec.style.display = 'none';
+        }
+      }
+
+      const barcodeBox = document.getElementById('receipt-barcode-box');
+      if (barcodeBox) barcodeBox.innerHTML = generateCode128SVG(order.billId, 38);
+
       window.print();
+    }
+
+    // ==================== INVOICE HISTORY, BARCODE SCANNER & VIEWER ====================
+    function openInvoiceHistoryModal() {
+      const searchEl = document.getElementById('invoice-lookup-search');
+      const statusEl = document.getElementById('invoice-lookup-status');
+      if (searchEl) searchEl.value = '';
+      if (statusEl) statusEl.value = 'all';
+      renderInvoiceHistoryModal();
+      document.getElementById('modal-invoice-history').classList.remove('hidden');
+      setTimeout(() => { if (searchEl) searchEl.focus(); }, 60);
+    }
+
+    function closeInvoiceHistoryModal() {
+      document.getElementById('modal-invoice-history').classList.add('hidden');
+    }
+
+    function renderInvoiceHistoryModal() {
+      const tbody = document.getElementById('invoice-history-modal-body');
+      if (!tbody) return;
+      const search = (document.getElementById('invoice-lookup-search')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('invoice-lookup-status')?.value || 'all';
+
+      let list = [...(appData.orders || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      if (statusFilter !== 'all') {
+        list = list.filter(o => {
+          const paid = o.paidAmount !== undefined ? o.paidAmount : o.total;
+          const due = o.pendingAmount !== undefined ? o.pendingAmount : Math.max(0, o.total - paid);
+          const st = o.paymentStatus || (due === 0 ? 'paid' : (paid > 0 ? 'advance' : 'pending'));
+          return st === statusFilter;
+        });
+      }
+      if (search) {
+        list = list.filter(o =>
+          (o.billId && o.billId.toLowerCase().includes(search)) ||
+          (o.customerName && o.customerName.toLowerCase().includes(search)) ||
+          (o.phone && o.phone.toLowerCase().includes(search)) ||
+          (o.date && o.date.toLowerCase().includes(search))
+        );
+      }
+
+      setText('invoice-history-summary-text', `Showing ${list.length} of ${(appData.orders || []).length} invoices`);
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-500 text-xs">No matching invoices found.</td></tr>`;
+        return;
+      }
+
+      const badgeClasses = {
+        paid: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+        advance: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+        pending: 'bg-red-500/20 text-red-300 border border-red-500/30 font-bold'
+      };
+
+      tbody.innerHTML = list.map(o => {
+        const paid = o.paidAmount !== undefined ? o.paidAmount : o.total;
+        const due = o.pendingAmount !== undefined ? o.pendingAmount : Math.max(0, o.total - paid);
+        const st = o.paymentStatus || (due === 0 ? 'paid' : (paid > 0 ? 'advance' : 'pending'));
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="p-2.5 font-mono text-indigo-400 font-bold whitespace-nowrap">${o.billId}</td>
+            <td class="p-2.5 text-slate-400 whitespace-nowrap">${o.date}</td>
+            <td class="p-2.5">
+              <div class="font-semibold text-white text-xs">${o.customerName || 'Guest Customer'}</div>
+              <div class="text-[10px] text-slate-400">${o.orderType || 'Dine-In'}${o.phone ? ' &bull; ' + o.phone : ''}</div>
+            </td>
+            <td class="p-2.5 text-right font-bold text-white whitespace-nowrap">Rs. ${(o.total||0).toFixed(2)}</td>
+            <td class="p-2.5 text-right font-bold text-emerald-400 whitespace-nowrap">Rs. ${paid.toFixed(2)}</td>
+            <td class="p-2.5 text-right font-bold ${due > 0 ? 'text-red-400' : 'text-slate-400'} whitespace-nowrap">Rs. ${due.toFixed(2)}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClasses[st] || badgeClasses.paid}">${st.toUpperCase()}</span></td>
+            <td class="p-2.5 text-center whitespace-nowrap space-x-1">
+              <button type="button" onclick="openViewInvoiceModal('${o.billId}')" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-1 rounded-lg text-[10px] font-bold" title="View Invoice & Barcode">
+                <i class="fa-solid fa-eye"></i> View
+              </button>
+              <button type="button" onclick="printBillById('${o.billId}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-lg text-[10px]" title="Reprint 80mm Bill">
+                <i class="fa-solid fa-print"></i>
+              </button>
+              <button type="button" onclick="deleteOrder('${o.billId}')" class="bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 py-1 rounded-lg text-[10px]" title="Delete Wrong Bill">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleInvoiceLookupScan(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = (e.target.value || '').trim().toLowerCase();
+      if (!q) return;
+      const exact = (appData.orders || []).find(o => o.billId && o.billId.toLowerCase() === q);
+      if (exact) {
+        openViewInvoiceModal(exact.billId);
+        return;
+      }
+      const matches = (appData.orders || []).filter(o => o.billId && o.billId.toLowerCase().includes(q));
+      if (matches.length === 1) {
+        openViewInvoiceModal(matches[0].billId);
+      }
+    }
+
+    function openViewInvoiceModal(billId) {
+      const o = (appData.orders || []).find(ord => ord.billId === billId);
+      if (!o) { alert(`Invoice ${billId} not found!`); return; }
+
+      document.getElementById('view-inv-bill-id').value = o.billId;
+      setText('view-inv-bill-title', o.billId);
+      setText('view-inv-date', o.date);
+      const vLogo = document.getElementById('view-inv-hotel-logo');
+      if (vLogo) {
+        if (appData.hotel && appData.hotel.logo) { vLogo.src = appData.hotel.logo; vLogo.classList.remove('hidden'); }
+        else { vLogo.classList.add('hidden'); }
+      }
+      setText('view-inv-hotel-name', appData.hotel.name || 'Grand Hotel');
+      setText('view-inv-hotel-contact', `${appData.hotel.address || ''} ${appData.hotel.phone ? '• Tel: ' + appData.hotel.phone : ''}`);
+      setText('view-inv-customer', o.customerName || 'Guest Customer');
+      setText('view-inv-type', (o.orderType || 'Dine-In') + (o.orderTable ? ` (${o.orderTable})` : ''));
+      setText('view-inv-phone', o.phone || 'N/A');
+      setText('view-inv-cashier', o.cashier || 'admin');
+
+      const paid = o.paidAmount !== undefined ? o.paidAmount : o.total;
+      const due = o.pendingAmount !== undefined ? o.pendingAmount : Math.max(0, o.total - paid);
+      const st = o.paymentStatus || (due === 0 ? 'paid' : (paid > 0 ? 'advance' : 'pending'));
+      const stEl = document.getElementById('view-inv-status-badge');
+      if (stEl) {
+        stEl.innerText = st.toUpperCase();
+        stEl.className = st === 'paid'
+          ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300'
+          : (st === 'advance' ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300' : 'px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-300');
+      }
+
+      const tbody = document.getElementById('view-inv-items-body');
+      if (tbody) {
+        tbody.innerHTML = (o.items || []).map(i => `
+          <tr>
+            <td class="py-1.5 font-medium text-white">${i.name}</td>
+            <td class="py-1.5 text-center">${i.qty}</td>
+            <td class="py-1.5 text-right">Rs. ${(i.price||0).toFixed(2)}</td>
+            <td class="py-1.5 text-right font-bold text-white">Rs. ${((i.price||0)*(i.qty||1)).toFixed(2)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const cashRecv = o.cashReceived !== undefined ? o.cashReceived : paid;
+      setText('view-inv-subtotal', `Rs. ${(o.subtotal || o.total || 0).toFixed(2)}`);
+      setText('view-inv-discount', `Rs. ${(o.discount || 0).toFixed(2)}`);
+      setText('view-inv-total', `Rs. ${(o.total || 0).toFixed(2)}`);
+      setText('view-inv-paid', `Rs. ${cashRecv.toFixed(2)}`);
+      setText('view-inv-due', `Rs. ${due.toFixed(2)}`);
+
+      const vCredBlock = document.getElementById('view-inv-credit-block');
+      if (vCredBlock) {
+        const prevC = o.prevCreditBalance || 0;
+        const adjC = o.creditAdjustment !== undefined ? o.creditAdjustment : due;
+        const newC = o.newCreditBalance !== undefined ? o.newCreditBalance : Math.max(0, prevC + adjC);
+        if (prevC > 0 || newC > 0 || adjC !== 0) {
+          vCredBlock.classList.remove('hidden');
+          setText('view-inv-prev-credit', `Rs. ${prevC.toFixed(2)}`);
+          setText('view-inv-credit-adj', adjC > 0 ? `+Rs. ${adjC.toFixed(2)} (Added)` : (adjC < 0 ? `-Rs. ${Math.abs(adjC).toFixed(2)} (Settled)` : 'Rs. 0.00'));
+          setText('view-inv-new-credit', `Rs. ${newC.toFixed(2)}`);
+        } else {
+          vCredBlock.classList.add('hidden');
+        }
+      }
+
+      const bBox = document.getElementById('view-inv-barcode-box');
+      if (bBox) bBox.innerHTML = generateCode128SVG(o.billId, 40);
+
+      document.getElementById('modal-view-invoice').classList.remove('hidden');
+    }
+
+    function closeViewInvoiceModal() {
+      document.getElementById('modal-view-invoice').classList.add('hidden');
+    }
+
+    function reprintFromViewer() {
+      const billId = document.getElementById('view-inv-bill-id').value;
+      printBillById(billId);
+    }
+
+    function updatePaymentFromViewer() {
+      const billId = document.getElementById('view-inv-bill-id').value;
+      closeViewInvoiceModal();
+      openOrderPaymentModal(billId);
+    }
+
+    function deleteOrderFromViewer() {
+      const billId = document.getElementById('view-inv-bill-id').value;
+      if (deleteOrder(billId)) {
+        closeViewInvoiceModal();
+      }
     }
 
     // ==================== ORDER PAYMENT EDIT MODAL ====================
@@ -3294,6 +3866,7 @@
       const dueDiff = oldDue - newDue;
 
       order.paidAmount = newPaid;
+      order.cashReceived = Math.max(order.cashReceived || 0, newPaid);
       order.pendingAmount = newDue;
       order.paymentStatus = newStatus;
 
@@ -3306,6 +3879,10 @@
       }
       if (linkedCust && dueDiff !== 0) {
         linkedCust.balance = Math.max(0, (parseFloat(linkedCust.balance) || 0) - dueDiff);
+      }
+      if (order.creditAdjustment !== undefined) {
+        order.creditAdjustment = newDue - (order.settledPrevCredit || 0);
+        order.newCreditBalance = Math.max(0, (order.prevCreditBalance || 0) + order.creditAdjustment);
       }
 
       saveStorage();
@@ -3360,6 +3937,17 @@
         displayOrders = allFilteredOrders.filter(o => o.paymentStatus === 'pending' || (o.pendingAmount > 0));
       }
 
+      // Filter by barcode / invoice search query
+      const invSearch = (document.getElementById("report-invoice-search")?.value || "").trim().toLowerCase();
+      if (invSearch) {
+        displayOrders = displayOrders.filter(o =>
+          (o.billId && o.billId.toLowerCase().includes(invSearch)) ||
+          (o.customerName && o.customerName.toLowerCase().includes(invSearch)) ||
+          (o.phone && o.phone.toLowerCase().includes(invSearch)) ||
+          (o.date && o.date.toLowerCase().includes(invSearch))
+        );
+      }
+
       const tbody = document.getElementById("reports-table-body");
       tbody.innerHTML = "";
       if (displayOrders.length === 0) {
@@ -3389,14 +3977,17 @@
           <td class="p-3 text-right font-bold ${due > 0 ? 'text-red-400' : 'text-slate-400'}">Rs. ${due.toFixed(2)}</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClasses[st] || badgeClasses.paid}">${st.toUpperCase()}</span></td>
           <td class="p-3 text-right font-bold text-emerald-400">Rs. ${(o.profit||0).toFixed(2)}</td>
-          <td class="p-3 text-center space-x-1">
+          <td class="p-3 text-center whitespace-nowrap space-x-1">
+            <button onclick="openViewInvoiceModal('${o.billId}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-lg text-[10px] font-semibold transition" title="View Invoice & Barcode">
+              <i class="fa-solid fa-eye"></i>
+            </button>
             <button onclick="openOrderPaymentModal('${o.billId}')" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-1 rounded-lg text-[10px] font-bold transition" title="Update Payment">
               <i class="fa-solid fa-credit-card"></i> Pay
             </button>
-            <button onclick="printThermalReceipt(${JSON.stringify(o).replace(/"/g, '&quot;')})" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg text-[10px] transition" title="Print Receipt">
+            <button onclick="printBillById('${o.billId}')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg text-[10px] transition" title="Print 80mm Receipt">
               <i class="fa-solid fa-print"></i>
             </button>
-            <button onclick="deleteOrder('${o.billId}')" class="bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 py-1 rounded-lg text-[10px] transition" title="Delete">
+            <button onclick="deleteOrder('${o.billId}')" class="bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 py-1 rounded-lg text-[10px] transition" title="Delete Wrong Bill">
               <i class="fa-solid fa-trash"></i>
             </button>
           </td>
@@ -3405,12 +3996,65 @@
       });
     }
 
-    function deleteOrder(billId) {
-      if (confirm(`Delete order ${billId}?`)) {
-        appData.orders = appData.orders.filter(o => o.billId !== billId);
-        saveStorage();
-        renderAll();
+    function handleReportBarcodeScan(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = (e.target.value || '').trim().toLowerCase();
+      if (!q) return;
+      const exact = (appData.orders || []).find(o => o.billId && o.billId.toLowerCase() === q);
+      if (exact) {
+        openViewInvoiceModal(exact.billId);
+        return;
       }
+      const matches = (appData.orders || []).filter(o => o.billId && o.billId.toLowerCase().includes(q));
+      if (matches.length === 1) {
+        openViewInvoiceModal(matches[0].billId);
+      }
+    }
+
+    function deleteOrder(billId) {
+      const order = (appData.orders || []).find(o => o.billId === billId);
+      if (!order) return false;
+      if (!confirm(`⚠️ Delete wrong invoice ${billId}?\nCustomer: ${order.customerName || 'Guest'}\nTotal: Rs. ${(order.total||0).toFixed(2)}\n\nStock & Customer Credit balance will also be restored.`)) {
+        return false;
+      }
+
+      // Restore menu item stock
+      (order.items || []).forEach(cartItem => {
+        if (cartItem.type === 'item') {
+          const inv = (appData.items || []).find(i => i.id === cartItem.id);
+          if (inv && inv.stock !== undefined) {
+            inv.stock = (parseFloat(inv.stock) || 0) + (parseFloat(cartItem.qty) || 0);
+          }
+        }
+      });
+
+      // Reverse any pending due added OR old credit settled via this bill
+      const due = order.pendingAmount !== undefined ? order.pendingAmount : Math.max(0, (order.total || 0) - (order.paidAmount || 0));
+      const adjToReverse = (order.creditAdjustment !== undefined) ? order.creditAdjustment : due;
+      if (adjToReverse !== 0) {
+        let linkedCust = null;
+        if (order.customerId) {
+          linkedCust = (appData.customers || []).find(c => c.id === order.customerId);
+        } else if (order.phone || order.customerName) {
+          linkedCust = (appData.customers || []).find(c => (order.phone && c.phone === order.phone) || (order.customerName && c.name && c.name.toLowerCase() === order.customerName.toLowerCase()));
+        }
+        if (linkedCust) {
+          linkedCust.balance = Math.max(0, (parseFloat(linkedCust.balance) || 0) - adjToReverse);
+        }
+      }
+      if (order.settledPrevCredit > 0 && Array.isArray(appData.customerSettlements)) {
+        appData.customerSettlements = appData.customerSettlements.filter(s => s.relatedBillId !== billId);
+      }
+
+      appData.orders = appData.orders.filter(o => o.billId !== billId);
+      saveStorage();
+      renderAll();
+      const invModal = document.getElementById('modal-invoice-history');
+      if (invModal && !invModal.classList.contains('hidden')) {
+        renderInvoiceHistoryModal();
+      }
+      return true;
     }
 
     function exportCSVReport() {
@@ -3523,7 +4167,7 @@
       const combinedNetProfit = (posProfit + (evtRev - evtCost)) - expTotal;
 
       const logoHtml = appData.hotel.logo
-        ? `<img src="${appData.hotel.logo}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;" />`
+        ? `<img src="${appData.hotel.logo}" style="max-width:110px;max-height:54px;width:auto;height:auto;object-fit:contain;border-radius:6px;" />`
         : '';
 
       const headerHtml = `
@@ -4017,6 +4661,7 @@
       const badge = document.getElementById("pos-cust-credit-badge");
       if (!custId) {
         if (badge) badge.classList.add("hidden");
+        calculateTotal();
         return;
       }
       const cust = (appData.customers || []).find(c => c.id === custId);
@@ -4036,6 +4681,7 @@
           badge.classList.remove("hidden");
         }
       }
+      calculateTotal();
     }
 
     function setCustomerFilter(mode, btn) {
@@ -4397,9 +5043,14 @@
       setPrintPageSize('thermal80');
       document.body.classList.remove("print-report", "print-receipt", "print-dynamic-pdf");
       document.body.classList.add("print-credit-receipt");
-      setText('credit-receipt-hotel-name', appData.hotel.name);
-      setText('credit-receipt-hotel-address', appData.hotel.address);
-      setText('credit-receipt-hotel-phone', "Tel: " + appData.hotel.phone);
+      const crLogo = document.getElementById('credit-receipt-hotel-logo');
+      if (crLogo) {
+        if (appData.hotel && appData.hotel.logo) { crLogo.src = appData.hotel.logo; crLogo.style.display = 'block'; }
+        else { crLogo.style.display = 'none'; }
+      }
+      setText('credit-receipt-hotel-name', (appData.hotel && appData.hotel.name) ? appData.hotel.name : 'Grand Hotel');
+      setText('credit-receipt-hotel-address', (appData.hotel && appData.hotel.address) ? appData.hotel.address : '');
+      setText('credit-receipt-hotel-phone', (appData.hotel && appData.hotel.phone) ? ("Tel: " + appData.hotel.phone) : '');
       setText('credit-receipt-id', '#' + s.id);
       setText('credit-receipt-date', s.date);
       setText('credit-receipt-cust-name', s.customerName);
@@ -4564,7 +5215,15 @@
     // ==================== SETTINGS & BRANDING ====================
     function handleLogoUpload(event) {
       const file = event.target.files[0];
-      if(file) compressImageFile(file,200,200,0.8,base64=>{appData.hotel.logo=base64;saveStorage();updateBrandingUI();});
+      if(file) compressImageFile(file, 360, 180, 0.85, base64 => { appData.hotel.logo = base64; saveStorage(); updateBrandingUI(); }, true);
+    }
+    function clearHotelLogo() {
+      if (!confirm("Remove uploaded hotel logo?")) return;
+      appData.hotel.logo = "";
+      const fileInput = document.getElementById("setting-logo-file");
+      if (fileInput) fileInput.value = "";
+      saveStorage();
+      updateBrandingUI();
     }
     function saveHotelSettings() {
       appData.hotel.name=document.getElementById("setting-hotel-name").value;
@@ -4734,38 +5393,75 @@
     }
 
     function updateBrandingUI() {
-      setText('sidebar-hotel-name', appData.hotel.name);
-      const loginH = document.getElementById('login-hotel-name'); if(loginH) loginH.innerText = appData.hotel.name.toUpperCase();
-      const hn=document.getElementById("setting-hotel-name"); if(hn) hn.value=appData.hotel.name;
-      const hp=document.getElementById("setting-hotel-phone"); if(hp) hp.value=appData.hotel.phone;
-      const ha=document.getElementById("setting-hotel-address"); if(ha) ha.value=appData.hotel.address;
-      const sa=document.getElementById("setting-sms-api"); if(sa) sa.value=appData.smsConfig.apiEndpoint;
-      const st=document.getElementById("setting-sms-template"); if(st) st.value=appData.smsConfig.template;
-      const admin=appData.users.find(u=>u.role==='admin');
-      if(admin){ const au=document.getElementById("setting-admin-user"); if(au) au.value=admin.username; const ap=document.getElementById("setting-admin-pass"); if(ap) ap.value=admin.password; }
-      const cashier=appData.users.find(u=>u.role==='cashier');
-      if(cashier){ const cu=document.getElementById("setting-cashier-user"); if(cu) cu.value=cashier.username; const cp=document.getElementById("setting-cashier-pass"); if(cp) cp.value=cashier.password; }
-      if(appData.hotel.logo){
-        const logoImg=document.getElementById("sidebar-logo"); if(logoImg){logoImg.src=appData.hotel.logo;logoImg.classList.remove("hidden");}
-        const logoIcon=document.getElementById("sidebar-logo-icon"); if(logoIcon) logoIcon.classList.add("hidden");
-        const prevBox=document.getElementById("settings-logo-preview-box"); if(prevBox) prevBox.innerHTML=`<img src="${appData.hotel.logo}" class="w-full h-full object-cover">`;
-        const loginLogo=document.getElementById("login-logo-container"); if(loginLogo) loginLogo.innerHTML=`<img src="${appData.hotel.logo}" class="w-full h-full object-cover">`;
+      const hName = (appData.hotel && appData.hotel.name) ? appData.hotel.name : "Grand Hotel";
+      const hPhone = (appData.hotel && appData.hotel.phone) ? appData.hotel.phone : "";
+      const hAddress = (appData.hotel && appData.hotel.address) ? appData.hotel.address : "";
+      const hLogo = (appData.hotel && appData.hotel.logo) ? appData.hotel.logo : "";
+
+      document.title = `${hName} - DSK POS`;
+      setText('sidebar-hotel-name', hName);
+      setText('sidebar-hotel-phone', hPhone ? `Tel: ${hPhone}` : hAddress);
+
+      const loginH = document.getElementById('login-hotel-name');
+      if (loginH) loginH.innerText = hName.toUpperCase();
+      setText('login-hotel-contact', [hAddress, hPhone ? `Tel: ${hPhone}` : ''].filter(Boolean).join(' • '));
+
+      setText('dash-hotel-name', `${hName} — Dashboard & Analytics`);
+      setText('dash-hotel-contact', [hAddress, hPhone ? `Tel: ${hPhone}` : '', 'Real-time sales, net profit & receivables'].filter(Boolean).join(' • '));
+
+      const dashLogo = document.getElementById('dash-hotel-logo');
+      if (dashLogo) {
+        if (hLogo) { dashLogo.src = hLogo; dashLogo.classList.remove('hidden'); }
+        else { dashLogo.classList.add('hidden'); }
+      }
+
+      const hn = document.getElementById("setting-hotel-name"); if (hn) hn.value = hName;
+      const hp = document.getElementById("setting-hotel-phone"); if (hp) hp.value = hPhone;
+      const ha = document.getElementById("setting-hotel-address"); if (ha) ha.value = hAddress;
+      const sa = document.getElementById("setting-sms-api"); if (sa) sa.value = appData.smsConfig.apiEndpoint;
+      const st = document.getElementById("setting-sms-template"); if (st) st.value = appData.smsConfig.template;
+      const admin = appData.users.find(u => u.role === 'admin');
+      if (admin) { const au = document.getElementById("setting-admin-user"); if (au) au.value = admin.username; const ap = document.getElementById("setting-admin-pass"); if (ap) ap.value = admin.password; }
+      const cashier = appData.users.find(u => u.role === 'cashier');
+      if (cashier) { const cu = document.getElementById("setting-cashier-user"); if (cu) cu.value = cashier.username; const cp = document.getElementById("setting-cashier-pass"); if (cp) cp.value = cashier.password; }
+
+      const logoImg = document.getElementById("sidebar-logo");
+      const logoIcon = document.getElementById("sidebar-logo-icon");
+      const prevBox = document.getElementById("settings-logo-preview-box");
+      const loginLogo = document.getElementById("login-logo-container");
+
+      if (hLogo) {
+        if (logoImg) { logoImg.src = hLogo; logoImg.classList.remove("hidden"); }
+        if (logoIcon) logoIcon.classList.add("hidden");
+        if (prevBox) prevBox.innerHTML = `<img src="${hLogo}" class="max-w-full max-h-full w-auto h-auto object-contain">`;
+        if (loginLogo) loginLogo.innerHTML = `<img src="${hLogo}" class="max-w-full max-h-full w-auto h-auto object-contain">`;
+      } else {
+        if (logoImg) { logoImg.src = ""; logoImg.classList.add("hidden"); }
+        if (logoIcon) logoIcon.classList.remove("hidden");
+        if (prevBox) prevBox.innerHTML = `<i class="fa-solid fa-image text-slate-600 text-lg"></i>`;
+        if (loginLogo) loginLogo.innerHTML = `<i class="fa-solid fa-hotel text-3xl text-indigo-400"></i>`;
       }
       renderSettingsCategories();
     }
 
     // ==================== IMAGE COMPRESSION ====================
-    function compressImageFile(file, maxWidth, maxHeight, quality, callback) {
+    function compressImageFile(file, maxWidth, maxHeight, quality, callback, preservePng = false) {
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
           let w = img.width, h = img.height;
-          if (w > h) { if(w>maxWidth){h=Math.round(h*maxWidth/w);w=maxWidth;} } else { if(h>maxHeight){w=Math.round(w*maxHeight/h);h=maxHeight;} }
-          canvas.width=w; canvas.height=h;
-          canvas.getContext("2d").drawImage(img,0,0,w,h);
-          callback(canvas.toDataURL("image/jpeg",quality));
+          const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const isTransparentType = preservePng && (file.type === "image/png" || file.type === "image/webp" || file.type === "image/svg+xml");
+          callback(canvas.toDataURL(isTransparentType ? "image/png" : "image/jpeg", quality));
         };
         img.src = e.target.result;
       };
